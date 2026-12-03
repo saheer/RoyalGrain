@@ -42,8 +42,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seo: "seo" in collection ? collection.seo : undefined,
     path: `/explore-collections/${slug}`,
     fallback: {
-      title: `${collection.title} | Royal Grain`,
-      description: ("heroSubtitle" in collection && collection.heroSubtitle) || collection.shortDescription,
+      title: collection.title,
+      description:
+        ("heroSubtitle" in collection && collection.heroSubtitle) ||
+        collection.shortDescription ||
+        ("keyFeatures" in collection ? collection.keyFeatures : null),
+      keywords: [
+        `${collection.title} Kerala`,
+        "solid teakwood furniture",
+        "custom woodwork Malappuram",
+      ],
       image: collection.image,
     },
   });

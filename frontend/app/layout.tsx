@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
-import { SITE_URL } from "@/sanity/lib/seo";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/sanity/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,8 +24,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   // Needed so canonical and social-image URLs are absolute
   metadataBase: new URL(SITE_URL),
-  title: "Royal Grain",
-  description: "Custom teakwood doors, handcrafted furniture and timeless interiors by Royal Grain Woodcraft & Interiors in Puthentheru, Kerala.",
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

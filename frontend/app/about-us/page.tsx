@@ -16,10 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     seo: page?.seo,
     path: "/about-us",
+    // Used when the SEO fields are empty in Sanity: the page"s own text first, then this default
     fallback: {
       title: "About Us | Royal Grain",
       description:
+        page?.content?.description ??
         "Royal Grain Woodcraft & Interiors in Puthentheru, Kerala: solid teakwood furniture, doors, unjals and custom interiors, crafted with traditional skill and care.",
+      image: page?.content?.image,
+      keywords: ["about Royal Grain", "teakwood craftsmen Kerala", "woodworking Malappuram", "custom furniture makers Kerala"],
     },
   });
 }

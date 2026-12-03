@@ -28,7 +28,7 @@ export type ExpertisePage = {
   focusText: string;
 };
 
-export type ExpertiseCard = { icon: string; text: string };
+export type ExpertiseCard = { icon: string; text: string; description?: string };
 
 export const EXPERTISE_PAGES: ExpertisePage[] = [
   {
@@ -46,10 +46,26 @@ export const EXPERTISE_PAGES: ExpertisePage[] = [
       "Ready-made pieces rarely fit real rooms without compromise. At Royal Grain Woodcraft & Interiors, every furniture piece is built around your exact measurements, comfort needs, and interior tone—combining sturdy joinery with rich natural finishes.",
     listHeading: "What We Craft",
     cards: [
-      { icon: "table", text: "Solid wood dining tables, benches, and sideboards" },
-      { icon: "chair", text: "Lounge chairs, coffee tables, and console units" },
-      { icon: "bed", text: "Custom beds, nightstands, and bedroom storage" },
-      { icon: "shelf", text: "Study desks, bookshelves, and compact multi-use pieces" },
+      {
+        icon: "table",
+        text: "Dining Furniture",
+        description: "Custom solid wood dining tables, matching chairs, benches, and sideboards.",
+      },
+      {
+        icon: "chair",
+        text: "Living Room Furniture",
+        description: "Bespoke lounge chairs, coffee tables, TV units, and console furniture.",
+      },
+      {
+        icon: "bed",
+        text: "Bedroom Furniture",
+        description: "Customized solid wood cots, wardrobes, nightstands, and bedroom storage.",
+      },
+      {
+        icon: "door",
+        text: "Doors & Storage",
+        description: "Made-to-order wooden doors, window frames, bookshelves, and smart storage solutions.",
+      },
     ],
     focusHeading: "Craft & Finish Focus",
     focusText:
@@ -173,25 +189,44 @@ export type ExpertiseDoc = {
   overview?: string | null;
   menuIcon?: string | null;
   listHeading?: string | null;
-  listCards?: ({ icon?: string | null; text?: string | null } | null)[] | null;
+  listCards?: ({ icon?: string | null; text?: string | null; description?: string | null } | null)[] | null;
   /** Older content: plain-text list (icons are guessed from the words) */
   listItems?: (string | null)[] | null;
   focusHeading?: string | null;
   focusText?: string | null;
+  focusCtaLabel?: string | null;
+  focusCtaLink?: string | null;
+  relatedHeading?: string | null;
+  relatedSlugs?: (string | null)[] | null;
   seo?: import("@/sanity/lib/seo").SeoData;
 } | null;
 
 const pick = (value: string | null | undefined, fallback: string) =>
   value?.trim() ? value.trim() : fallback;
 
+// Built-in card descriptions by (lower-case) title, so saved cards with the same title get them too
+const KNOWN_DESCRIPTIONS = new Map<string, string>(
+  EXPERTISE_PAGES.flatMap((p) =>
+    p.cards
+      .filter((c) => c.description)
+      .map((c) => [c.text.toLowerCase(), c.description!] as const),
+  ),
+);
+
 /** Sanity values win; every empty field falls back to the built-in content. */
 export function mergeExpertise(page: ExpertisePage, doc: ExpertiseDoc) {
   const fromCards: ExpertiseCard[] = (doc?.listCards ?? [])
     .filter((c): c is NonNullable<typeof c> => !!c?.text?.trim())
-    .map((c) => ({
-      icon: isExpertiseIcon(c.icon) ? c.icon : guessExpertiseIcon(c.text!),
-      text: c.text!.trim(),
-    }));
+    .map((c) => {
+      const text = c.text!.trim();
+      return {
+        icon: isExpertiseIcon(c.icon) ? c.icon : guessExpertiseIcon(text),
+        text,
+        // A description typed in Sanity wins; otherwise reuse the built-in one for a card with the same title
+        description:
+          c.description?.trim() || KNOWN_DESCRIPTIONS.get(text.toLowerCase()) || undefined,
+      };
+    });
   const fromText: ExpertiseCard[] = (doc?.listItems ?? [])
     .map((i) => i?.trim() ?? "")
     .filter(Boolean)
@@ -222,6 +257,13 @@ export function mergeExpertise(page: ExpertisePage, doc: ExpertiseDoc) {
     menuIcon: isExpertiseIcon(doc?.menuIcon) ? doc!.menuIcon! : page.menuIcon,
     focusHeading: pick(doc?.focusHeading, page.focusHeading),
     focusText: pick(doc?.focusText, page.focusText),
+    // Dark banner button: its own fields first, then the banner button, then a safe default
+    focusCtaLabel:
+      doc?.focusCtaLabel?.trim() || pick(doc?.ctaLabel, page.ctaLabel) || "Plan a Custom Piece",
+    focusCtaLink:
+      doc?.focusCtaLink?.trim() || pick(doc?.ctaLink, page.ctaLink) || "/contact-us",
+    relatedHeading: pick(doc?.relatedHeading, "More from Our Expertise"),
+    relatedSlugs: (doc?.relatedSlugs ?? []).filter((x): x is string => !!x?.trim()),
     seo: doc?.seo ?? null,
   };
 }

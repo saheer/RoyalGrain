@@ -3,6 +3,13 @@ import { client } from "./client";
 import { pageSeoQuery } from "./queries";
 import type { SeoData } from "./seo";
 
+/** What the page itself says (hero heading / text / image): the source for automatic SEO */
+export type PageSeoContent = {
+  heading?: string | null;
+  description?: string | string[] | null;
+  image?: string | null;
+} | null;
+
 /**
  * SEO fields of a one-document page, e.g. getPageSeo('about').
  * Cached like the other fetchers and refreshed by the "seo" tag
@@ -10,7 +17,7 @@ import type { SeoData } from "./seo";
  */
 export async function getPageSeo(
   type: string,
-): Promise<{ seo: SeoData } | null> {
+): Promise<{ seo: SeoData; content?: PageSeoContent } | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("seo");

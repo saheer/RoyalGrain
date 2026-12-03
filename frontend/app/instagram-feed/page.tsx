@@ -13,10 +13,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     seo: page?.seo,
     path: "/instagram-feed",
+    // Used when the SEO fields are empty in Sanity: the page"s own text first, then this default
     fallback: {
       title: "Instagram Feed | Royal Grain",
       description:
+        page?.content?.description ??
         "Photos and videos from Kerala and beyond: follow Royal Grain on Instagram.",
+      image: page?.content?.image,
+      keywords: ["Royal Grain Instagram", "teakwood furniture photos", "interior design inspiration Kerala"],
     },
   });
 }

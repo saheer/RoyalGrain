@@ -67,7 +67,7 @@ export function FeaturedCard({
   return (
     <SmartLink
       href={card.link?.trim() || DEFAULT_LINK}
-      className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]"
+      className="group flex h-full w-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]"
     >
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#2F1200]/10 shadow-[0_18px_36px_-22px_rgba(47,18,0,0.4)]">
         <Image
@@ -85,15 +85,17 @@ export function FeaturedCard({
         />
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="mt-4 flex flex-1 items-start justify-between gap-3">
         <div className="min-w-0">
           <h3
-            className={`${playfair.className} text-[17px] font-semibold leading-snug text-[#2F1200]`}
+            className={`${playfair.className} break-words text-[17px] font-semibold leading-snug text-[#2F1200] sm:min-h-[2.75rem]`}
           >
             {card.title}
           </h3>
           {card.subtitle && (
-            <p className="mt-1 text-sm leading-snug text-[#432115]/70">{card.subtitle}</p>
+            <p className="mt-1 line-clamp-3 break-words text-sm leading-snug text-[#432115]/70">
+              {card.subtitle}
+            </p>
           )}
         </div>
         <span

@@ -21,10 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     seo: page?.seo,
     path: "/design-guide",
+    // Used when the SEO fields are empty in Sanity: the page"s own text first, then this default
     fallback: {
       title: "Design Guide | Royal Grain",
       description:
+        page?.content?.description ??
         "The latest interior design ideas, woodcraft tips and project inspiration from Royal Grain.",
+      image: page?.content?.image,
+      keywords: ["interior design ideas Kerala", "woodcraft tips", "teakwood furniture care", "home interior inspiration"],
     },
   });
 }

@@ -12,7 +12,7 @@ import { ArrowIcon, FeaturedCard, type FeaturedCardData } from "./FeaturedParts"
 // Cards per view: 1 on mobile (< 768px), 2 on tablet (768-1023px), 3 on desktop (>= 1024px).
 // Gaps are gap-6 (1.5rem), so a card is (100% - gaps) / cards-per-view wide.
 const SLIDE =
-  "shrink-0 snap-start basis-full md:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]";
+  "flex shrink-0 snap-start basis-full md:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

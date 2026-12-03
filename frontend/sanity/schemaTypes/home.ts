@@ -200,8 +200,10 @@ export default defineType({
             defineField({
               name: 'subtitle',
               title: 'Subtitle',
-              type: 'string',
-              validation: (r) => r.max(70),
+              type: 'text',
+              rows: 3,
+              description: 'One or two short sentences (up to about 200 characters).',
+              validation: (r) => r.max(200),
             }),
             defineField({
               name: 'link',

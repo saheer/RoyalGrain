@@ -24,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
     fallback: {
       title: "Handcrafted Collections | Royal Grain",
       description:
+        page?.content?.description ??
         "Solid teakwood main doors, wardrobes, designer beds, traditional unjals and center tables, handcrafted by Royal Grain.",
+      image: page?.content?.image,
+      keywords: ["teakwood collections", "teak main doors Kerala", "designer teakwood beds", "wooden unjal", "custom wardrobes"],
     },
   });
 }

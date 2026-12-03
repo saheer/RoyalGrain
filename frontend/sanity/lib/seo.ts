@@ -1,14 +1,78 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Royal Grain";
+export const SITE_NAME = "Royal Grain Woodcraft & Interiors";
+const BRAND_SHORT = "Royal Grain";
 
 // Public address of the site, used for canonical URLs and social images.
-// Set NEXT_PUBLIC_SITE_URL in production (e.g. https://www.example.com).
-export const SITE_URL =
+// NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).
+export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+    : "https://royalgrainwoodcraft.in")
+).replace(/\/+$/, "");
+
+// Used when neither Sanity nor the page provides anything
+export const DEFAULT_TITLE =
+  "Royal Grain Woodcraft & Interiors | Custom Teak Furniture & Interiors";
+export const DEFAULT_DESCRIPTION =
+  "Custom teakwood furniture, carved doors, wardrobes and complete home interiors by Royal Grain Woodcraft & Interiors in Malappuram, Kerala.";
+export const DEFAULT_KEYWORDS = [
+  "custom teakwood furniture",
+  "teak doors Kerala",
+  "wardrobes",
+  "home interiors Kerala",
+  "woodworking Malappuram",
+  "Royal Grain Woodcraft & Interiors",
+];
+
+/** Absolute URL of a path on this site, e.g. "/about-us" */
+export const absoluteUrl = (path: string) =>
+  /^https?:\/\//i.test(path)
+    ? path
+    : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
+/** Plain text from a string, a list of strings or Portable Text blocks (anything with `text`). */
+export function plainText(input: unknown): string {
+  const parts: string[] = [];
+  const walk = (node: unknown) => {
+    if (!node) return;
+    if (typeof node === "string") parts.push(node);
+    else if (Array.isArray(node)) node.forEach(walk);
+    else if (typeof node === "object") {
+      const n = node as {
+        _type?: string;
+        text?: unknown;
+        description?: unknown;
+        children?: unknown;
+      };
+      if (n._type === "block" || n.children) walk(n.children);
+      else if (typeof n.text === "string") parts.push(n.text);
+      else if (typeof n.description === "string") parts.push(n.description);
+    }
+  };
+  walk(input);
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+
+/** Shortens to about `max` characters, cutting at a word boundary, with an ellipsis. */
+export function truncateAtWord(text: string, max = 160) {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  const base = space > max * 0.6 ? cut.slice(0, space) : cut;
+  return `${base.replace(/[\s,;:.\-–—]+$/, "")}…`;
+}
+
+/** Adds the brand once ("Custom Furniture | Royal Grain"); skipped if present or too long. */
+export function withBrand(title: string) {
+  const t = title.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
+  if (!t) return DEFAULT_TITLE;
+  if (/royal grain/i.test(t)) return t;
+  const withSuffix = `${t} | ${BRAND_SHORT}`;
+  return withSuffix.length <= 65 ? withSuffix : t;
+}
 
 /** Shape returned by the `seo` projection in sanity/lib/queries.ts */
 export type SeoData = {
@@ -23,10 +87,12 @@ export type SeoData = {
 } | null;
 
 type Fallback = {
-  /** Used when "Meta title" is empty in Sanity */
-  title: string;
-  /** Used when "Meta description" is empty */
-  description?: string | null;
+  /** Used when "Meta title" is empty in Sanity: the page's own title / heading. The brand is added if missing. */
+  title?: string | null;
+  /** Used when "Meta description" is empty: text, a list of strings or Portable Text (shortened to ~160 characters). */
+  description?: unknown;
+  /** Used when "Keywords" is empty; topped up with the site-wide keywords */
+  keywords?: string[] | null;
   /** Used when no social sharing image is set (e.g. the post's main image) */
   image?: string | null;
   type?: "website" | "article";
@@ -68,9 +134,21 @@ export function buildMetadata({
   /** Path of this page on the site, e.g. "/about-us" (used for the canonical URL) */
   path: string;
 }): Metadata {
-  const title = seo?.metaTitle?.trim() || fallback.title;
+  // Manual values from Sanity win and are used exactly as typed
+  const manualTitle = seo?.metaTitle?.trim();
+  const title =
+    manualTitle ||
+    (fallback.title?.trim() ? withBrand(fallback.title) : DEFAULT_TITLE);
   const description =
-    seo?.metaDescription?.trim() || fallback.description?.trim() || undefined;
+    seo?.metaDescription?.trim() ||
+    truncateAtWord(plainText(fallback.description)) ||
+    DEFAULT_DESCRIPTION;
+  const keywords = seo?.keywords?.length
+    ? seo.keywords
+    : Array.from(
+        new Set([...(fallback.keywords ?? []), ...DEFAULT_KEYWORDS]),
+      ).slice(0, 10);
+  const url = absoluteUrl(path);
 
   const hasOwnImage = !!seo?.ogImage;
   const imageSource = seo?.ogImage || fallback.image;
@@ -93,7 +171,8 @@ export function buildMetadata({
     siteName: SITE_NAME,
     title,
     description,
-    url: path,
+    url,
+    locale: "en_IN",
     images,
     ...(fallback.type === "article" && fallback.publishedTime
       ? { publishedTime: fallback.publishedTime }
@@ -104,8 +183,8 @@ export function buildMetadata({
     // `absolute`: the title is used exactly as typed in Sanity (no suffix added)
     title: { absolute: title },
     description,
-    keywords: seo?.keywords?.length ? seo.keywords : undefined,
-    alternates: { canonical: path },
+    keywords,
+    alternates: { canonical: url },
     robots: { index, follow },
     openGraph,
     twitter: {

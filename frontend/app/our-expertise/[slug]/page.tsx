@@ -51,8 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seo: content.seo,
     path: `/our-expertise/${slug}`,
     fallback: {
-      title: `${content.title} | Royal Grain`,
-      description: content.bannerCopy,
+      title: content.title,
+      description: content.bannerCopy || content.overview,
+      keywords: [content.label, `${content.label} Kerala`, "custom teakwood furniture", "home interiors Malappuram"],
       image: content.image,
     },
   });
@@ -79,6 +80,12 @@ async function ExpertiseContent({ params }: Props) {
   if (!data) notFound();
   const { content: c } = data;
   const index = await getExpertiseIndex();
+  // Pages picked in Sanity (in that order), otherwise every other expertise page
+  const others = index.filter((p) => p.slug !== slug);
+  const picked = c.relatedSlugs
+    .map((s) => others.find((p) => p.slug === s))
+    .filter((p): p is (typeof others)[number] => !!p);
+  const related = picked.length > 0 ? picked : others;
 
   return (
     <>
@@ -99,15 +106,14 @@ async function ExpertiseContent({ params }: Props) {
         cards={c.cards}
         focusHeading={c.focusHeading}
         focusText={c.focusText}
-        ctaLabel={c.ctaLabel}
-        ctaLink={c.ctaLink}
-        related={index
-          .filter((p) => p.slug !== slug)
-          .map((p) => ({
-            title: p.label,
-            href: `/our-expertise/${p.slug}`,
-            icon: p.icon,
-          }))}
+        ctaLabel={c.focusCtaLabel}
+        ctaLink={c.focusCtaLink}
+        relatedHeading={c.relatedHeading}
+        related={related.map((p) => ({
+          title: p.label,
+          href: `/our-expertise/${p.slug}`,
+          icon: p.icon,
+        }))}
       />
     </>
   );

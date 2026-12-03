@@ -33,8 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seo: post.seo,
     path: `/design-guide/${slug}`,
     fallback: {
-      title: `${post.title} | Royal Grain`,
-      description: post.excerpt,
+      title: post.title,
+      // The excerpt, otherwise the opening of the article text
+      description: post.excerpt?.trim() || post.body,
+      keywords: ["interior design ideas Kerala", "teakwood furniture", "woodcraft tips", "home interiors Malappuram"],
       image: post.image,
       type: "article",
       publishedTime: post.publishedAt,

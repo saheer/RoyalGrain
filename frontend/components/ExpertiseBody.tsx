@@ -14,6 +14,7 @@ type Props = {
   focusText: string;
   ctaLabel: string;
   ctaLink: string;
+  relatedHeading?: string;
   related: { title: string; href: string; icon: string }[];
 };
 
@@ -30,6 +31,7 @@ export default function ExpertiseBody({
   focusText,
   ctaLabel,
   ctaLink,
+  relatedHeading,
   related,
 }: Props) {
   return (
@@ -106,6 +108,11 @@ export default function ExpertiseBody({
                     >
                       {card.text}
                     </p>
+                    {card.description && (
+                      <p className="mt-2 break-words text-[14.5px] leading-[1.65] text-[#432115]">
+                        {card.description}
+                      </p>
+                    )}
                     <span
                       aria-hidden
                       className="mt-5 block h-0.5 w-10 rounded-full bg-[#D68921]"
@@ -118,7 +125,7 @@ export default function ExpertiseBody({
         </FadeInWhenVisible>
       )}
 
-      {focusText && (
+      {(focusText || focusHeading) && (
         <FadeInWhenVisible>
           <section
             aria-labelledby="expertise-focus"
@@ -134,9 +141,11 @@ export default function ExpertiseBody({
                   >
                     {focusHeading}
                   </h2>
-                  <p className="mt-4 max-w-[640px] break-words text-[15px] leading-[1.8] text-[#f2e9dd]/90">
-                    {focusText}
-                  </p>
+                  {focusText && (
+                    <p className="mt-4 max-w-[640px] break-words text-[15px] leading-[1.8] text-[#f2e9dd]/90">
+                      {focusText}
+                    </p>
+                  )}
                 </div>
                 <div className="lg:shrink-0">
                   <SmartLink
@@ -164,7 +173,7 @@ export default function ExpertiseBody({
                 id="expertise-related"
                 className={`${serif} text-2xl font-bold leading-tight text-[#2F1200] lg:text-[2rem]`}
               >
-                More from Our Expertise
+                {relatedHeading || "More from Our Expertise"}
               </h2>
               <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {related.map((r) => (

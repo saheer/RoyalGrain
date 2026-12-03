@@ -21,7 +21,8 @@ export default defineType({
   type: 'document',
   groups: [
     {name: 'hero', title: 'Hero', default: true},
-    {name: 'expertise', title: 'Our Expertise'},
+    {name: 'craft', title: 'The Art Behind Our Craft'},
+    {name: 'expertise', title: 'Old cards (no longer shown)'},
     {name: 'seo', title: 'SEO'},
   ],
   fields: [
@@ -75,7 +76,89 @@ export default defineType({
       fields: [defineField({name: 'alt', title: 'Alt text', type: 'string'})],
     }),
 
-    // ---------- Our Expertise section ----------
+    // ---------- The Art Behind Our Craft section (replaces "Our Expertise in Solid Woodcraft") ----------
+    defineField({
+      name: 'craftHeading',
+      title: 'Heading',
+      type: 'string',
+      group: 'craft',
+      initialValue: 'The Art Behind Our Craft',
+    }),
+    defineField({
+      name: 'craftHeadingAccent',
+      title: 'Heading: gold part',
+      type: 'string',
+      group: 'craft',
+      initialValue: 'Our Craft',
+      description: 'The word(s) of the heading shown in gold. Leave empty to use the last two words.',
+    }),
+    defineField({
+      name: 'craftSubheading',
+      title: 'Bold subheading',
+      type: 'string',
+      group: 'craft',
+      initialValue: 'Thoughtful design. Honest materials. Exceptional craftsmanship.',
+    }),
+    defineField({
+      name: 'craftBody',
+      title: 'Paragraph',
+      type: 'text',
+      rows: 5,
+      group: 'craft',
+      initialValue:
+        'At Royal Grain, every creation begins with an idea and takes shape through careful planning, skilled craftsmanship and an eye for detail. We bring together traditional woodworking knowledge and contemporary design to create spaces that stand the test of time.',
+    }),
+    defineField({
+      name: 'craftButtonLabel',
+      title: 'Button label',
+      type: 'string',
+      group: 'craft',
+      initialValue: 'Our Design Philosophy',
+    }),
+    defineField({
+      name: 'craftButtonLink',
+      title: 'Button link',
+      type: 'string',
+      group: 'craft',
+      initialValue: '/design-guide',
+      description: 'A page path such as /design-guide, or a full https:// address.',
+    }),
+    defineField({
+      name: 'craftImage',
+      title: 'Craft image',
+      type: 'image',
+      group: 'craft',
+      options: {hotspot: true},
+      description: 'Craftsman at work, landscape (about 1600 x 1000). Shown in a rounded frame on the right.',
+      fields: [defineField({name: 'alt', title: 'Alt text', type: 'string'})],
+    }),
+    defineField({
+      name: 'craftSteps',
+      title: 'Numbered steps (01 to 04)',
+      type: 'array',
+      group: 'craft',
+      description: 'Shown in a row of four on desktop, two on tablet, one on mobile. Drag to reorder.',
+      initialValue: [
+        {_key: 'step-1', _type: 'craftStep', number: '01', title: 'Understanding Your Vision', description: 'Every project begins with understanding your ideas, lifestyle, preferences and the purpose behind the space.'},
+        {_key: 'step-2', _type: 'craftStep', number: '02', title: 'Thoughtful Design Planning', description: 'We carefully consider proportions, materials, functionality and aesthetics to create designs that feel naturally yours.'},
+        {_key: 'step-3', _type: 'craftStep', number: '03', title: 'Precision in Every Detail', description: 'Skilled artisans bring each design to life through precise measurements, traditional joinery and meticulous woodworking.'},
+        {_key: 'step-4', _type: 'craftStep', number: '04', title: 'Finishing That Lasts', description: 'Every detail is refined with care, ensuring a beautiful finish, lasting durability and timeless appeal.'},
+      ],
+      of: [
+        defineArrayMember({
+          name: 'craftStep',
+          type: 'object',
+          fields: [
+            defineField({name: 'number', title: 'Number', type: 'string', description: 'For example 01', validation: (r) => r.required().max(3)}),
+            defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required().max(60)}),
+            defineField({name: 'description', title: 'Description', type: 'text', rows: 4, validation: (r) => r.required().max(240)}),
+          ],
+          preview: {select: {title: 'title', subtitle: 'number'}},
+        }),
+      ],
+    }),
+
+    // ---------- Old "Our Expertise in Solid Woodcraft" cards (kept so saved content is not lost; the page no longer shows them) ----------
     defineField({
       name: 'expertiseHeading',
       title: 'Section heading',

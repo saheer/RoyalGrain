@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import FadeInWhenVisible from "@/components/FadeInWhenVisible";
 import InstagramHero from "@/components/InstagramHero";
-import OurExpertiseSection from "@/components/OurExpertiseSection";
+import CraftSection from "@/components/CraftSection";
 import ExpertiseLinksSection from "@/components/ExpertiseLinksSection";
 import { getOurExpertise } from "@/sanity/lib/getOurExpertise";
 import { getExpertiseIndex } from "@/sanity/lib/getExpertisePage";
@@ -17,7 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
     fallback: {
       title: "Our Expertise | Royal Grain",
       description:
+        page?.content?.description ??
         "Doors, beds, swings and complete interiors, built from solid teakwood with traditional joinery.",
+      image: page?.content?.image,
+      keywords: ["custom furniture Kerala", "interior woodwork", "bespoke interiors", "residential and commercial interiors"],
     },
   });
 }
@@ -48,10 +51,17 @@ export default async function OurExpertisePage() {
           edgeColor="#FCF1E2"
         />
         <FadeInWhenVisible>
-          <OurExpertiseSection
-            heading={page?.expertiseHeading}
-            subtitle={page?.expertiseSubtitle}
-            items={page?.expertiseItems}
+          <CraftSection
+            heading={page?.craftHeading}
+            accent={page?.craftHeadingAccent}
+            subheading={page?.craftSubheading}
+            body={page?.craftBody}
+            buttonLabel={page?.craftButtonLabel}
+            buttonLink={page?.craftButtonLink}
+            image={page?.craftImage}
+            imageAlt={page?.craftImageAlt}
+            hotspot={page?.craftHotspot}
+            steps={page?.craftSteps}
           />
         </FadeInWhenVisible>
         <FadeInWhenVisible>

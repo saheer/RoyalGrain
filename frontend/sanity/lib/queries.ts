@@ -17,9 +17,20 @@ export const seoFragment = groq`
 `
 
 // SEO of a one-document page: pageSeoQuery with { type: "about" }, { type: "home" } …
+// `content` = what the page itself says, used to generate the title / description / image
+// when the SEO fields are left empty (fields a type does not have simply come back null).
 export const pageSeoQuery = groq`
   *[_type == $type][0]{
-    ${seoFragment}
+    ${seoFragment},
+    "content": {
+      "heading": coalesce(
+        select(defined(heroHeadingWhite) => heroHeadingWhite + select(defined(heroHeadingBlue) => " " + heroHeadingBlue, "")),
+        heroTitle,
+        heading
+      ),
+      "description": coalesce(heroDescription, heroSubtitle, description, introDescription),
+      "image": coalesce(heroBackground.asset->url, heroImage.asset->url)
+    }
   }
 `
 
@@ -439,6 +450,17 @@ export const ourExpertiseQuery = groq`
     "heroBackgroundAlt": heroBackground.alt,
     "heroHotspot": heroBackground.hotspot{x, y},
 
+    craftHeading,
+    craftHeadingAccent,
+    craftSubheading,
+    craftBody,
+    craftButtonLabel,
+    craftButtonLink,
+    "craftImage": craftImage.asset->url,
+    "craftImageAlt": craftImage.alt,
+    "craftHotspot": craftImage.hotspot{x, y},
+    craftSteps[]{_key, number, title, description},
+
     expertiseHeading,
     expertiseSubtitle,
     expertiseItems[]{_key, icon, title, description}
@@ -463,10 +485,14 @@ export const expertisePageBySlugQuery = groq`
     overview,
     menuIcon,
     listHeading,
-    listCards[]{icon, text},
+    listCards[]{icon, text, description},
     listItems,
     focusHeading,
     focusText,
+    focusCtaLabel,
+    focusCtaLink,
+    relatedHeading,
+    "relatedSlugs": relatedPages[]->slug.current,
     ${seoFragment}
   }
 `

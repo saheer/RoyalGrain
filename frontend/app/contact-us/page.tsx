@@ -20,10 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
     seo: page?.seo,
     path: "/contact-us",
+    // Used when the SEO fields are empty in Sanity: the page"s own text first, then this default
     fallback: {
       title: "Contact Us | Royal Grain",
       description:
+        page?.content?.description ??
         "Planning a custom door, furniture, wooden unjal or full home interior? Send an enquiry to Royal Grain Woodcraft & Interiors.",
+      image: page?.content?.image,
+      keywords: ["contact Royal Grain", "custom furniture enquiry", "interior design enquiry Kerala", "Malappuram carpenters"],
     },
   });
 }
