@@ -27,12 +27,14 @@ export default function CollectionHero({
   hotspot,
   features,
 }: Props) {
-  // "Title" + "Title: gold part" -> titleParts(). Gold part inside the title: highlighted there;
-  // not inside: added after the title in gold; empty: the last two words turn gold.
-  // The older "Hero title" fields (page hero section) still override when they are filled in.
+  // Banner heading + gold part of the banner heading (Sanity > Collections > "2 · Page hero"),
+  // independent of the collection Title (card, menu, URL). Gold part inside the heading:
+  // highlighted there; not inside: added after it in gold; empty: the last two words.
+  // Empty banner heading -> the collection Title; the older "Title: gold part" is only used then.
+  const heading = titleWhite?.trim();
   const parts = titleParts(
-    titleWhite?.trim() || title,
-    titleBlue?.trim() || titleGold?.trim() || null,
+    heading || title,
+    titleBlue?.trim() || (heading ? null : titleGold?.trim()) || null,
   );
   const tags = (features ?? []).filter((f) => f?.trim());
 

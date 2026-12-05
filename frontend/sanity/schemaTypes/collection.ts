@@ -106,10 +106,11 @@ export default defineType({
     }),
     defineField({
       name: 'titleGold',
-      title: 'Title: gold part',
+      title: 'Title: gold part (old, use "Gold part of the banner heading")',
       type: 'string',
       group: 'card',
-      description: 'Optional. The word(s) shown in gold. Leave empty to use the last two words.',
+      hidden: true,
+      description: 'Replaced by the banner fields in "2 · Page hero". Still read by the site while those are empty.',
     }),
     defineField({
       name: 'slug',
@@ -168,17 +169,19 @@ export default defineType({
     // ---------- 2 · Page hero ----------
     defineField({
       name: 'heroTitleWhite',
-      title: 'Hero title',
+      title: 'Banner heading',
       type: 'string',
       group: 'hero',
-      description: 'Optional. The banner heading (white part). Leave empty to use the collection title. e.g. \"Explore Kerala’s\".',
+      description:
+        'The big heading on the banner (can be longer than the collection name), e.g. “Teakwood Designer Beds Crafted for Restful Comfort”. Empty = the collection Title.',
     }),
     defineField({
       name: 'heroTitleBlue',
-      title: 'Hero title: gold part',
+      title: 'Gold part of the banner heading',
       type: 'string',
       group: 'hero',
-      description: 'Optional. The word(s) shown in gold. Leave empty to use the last two words.',
+      description:
+        'Optional. The END of the banner heading shown in gold, typed exactly as in the heading (e.g. “Restful Comfort”). Empty = the last two words.',
     }),
     defineField({
       name: 'heroSubtitle',
