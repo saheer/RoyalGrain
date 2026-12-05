@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -40,7 +41,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         {children}
-        <Footer />
+        {/* The footer reads Sanity data: stream it behind a same-coloured placeholder so the
+            rest of the page never waits for it (required with cacheComponents) */}
+        <Suspense
+          fallback={<div aria-hidden className="mt-auto min-h-[420px] bg-[#301200]" />}
+        >
+          <Footer />
+        </Suspense>
       </body>
     </html>
   );

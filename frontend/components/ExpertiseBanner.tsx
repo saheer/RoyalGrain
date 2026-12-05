@@ -63,6 +63,7 @@ export default function ExpertiseBanner({
       )}
 
       <div className="mx-auto w-full max-w-[1338px] px-6 pb-14 pt-36 lg:px-12 lg:pb-20 lg:pt-44">
+       <div className="w-full max-w-[680px]">
         <p className="animate-fade-up break-words text-xs font-semibold uppercase tracking-[0.25em] text-brand-gold motion-reduce:animate-none">
           {eyebrow}
         </p>
@@ -70,7 +71,7 @@ export default function ExpertiseBanner({
 
         <h1
           style={{ animationDelay: "100ms" }}
-          className={`${playfair.className} mt-6 max-w-[15em] animate-fade-up break-words text-4xl font-bold leading-[1.1] tracking-[-0.01em] text-[#F4ECDD] motion-reduce:animate-none sm:text-5xl lg:text-[4.25rem]`}
+          className={`${playfair.className} mt-6 max-w-full animate-fade-up break-words text-4xl font-bold leading-[1.1] tracking-[-0.01em] text-[#F4ECDD] motion-reduce:animate-none sm:text-5xl lg:text-[4.25rem]`}
         >
           {parts.map((p, i) =>
             p.gold ? (
@@ -104,6 +105,7 @@ export default function ExpertiseBanner({
             <ArrowIcon className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover/cta:translate-x-1 motion-reduce:transition-none" />
           </SmartLink>
         </div>
+       </div>
       </div>
       <BannerEdge color={edgeColor} />
     </section>

@@ -105,6 +105,13 @@ export default defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'titleGold',
+      title: 'Title: gold part',
+      type: 'string',
+      group: 'card',
+      description: 'Optional. The word(s) shown in gold. Leave empty to use the last two words.',
+    }),
+    defineField({
       name: 'slug',
       title: 'Slug (page address)',
       type: 'slug',
@@ -161,17 +168,17 @@ export default defineType({
     // ---------- 2 · Page hero ----------
     defineField({
       name: 'heroTitleWhite',
-      title: 'Hero title (white part)',
+      title: 'Hero title',
       type: 'string',
       group: 'hero',
-      description: 'e.g. "Backwater Cruises". Leave both parts empty to show the collection title in white.',
+      description: 'Optional. The banner heading (white part). Leave empty to use the collection title. e.g. \"Explore Kerala’s\".',
     }),
     defineField({
       name: 'heroTitleBlue',
-      title: 'Hero title (blue part)',
+      title: 'Hero title: gold part',
       type: 'string',
       group: 'hero',
-      description: 'e.g. "Backwaters". Shown on its own line in light blue.',
+      description: 'Optional. The word(s) shown in gold. Leave empty to use the last two words.',
     }),
     defineField({
       name: 'heroSubtitle',

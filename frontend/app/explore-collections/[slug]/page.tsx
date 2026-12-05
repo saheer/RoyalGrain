@@ -125,6 +125,7 @@ async function CollectionContent({ params }: Props) {
     <>
       <CollectionHero
         title={collection.title}
+        titleGold={collection.titleGold}
         titleWhite={collection.heroTitleWhite}
         titleBlue={collection.heroTitleBlue}
         subtitle={collection.heroSubtitle || collection.shortDescription}

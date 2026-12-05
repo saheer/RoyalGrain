@@ -15,6 +15,8 @@ export type CollectionCardData = CollectionMenuItem & {
   features?: string[] | null;
   hotspot?: Hotspot;
   cardIcon?: string | null;
+  /** Part of the title shown in gold in the banner (empty: the last two words) */
+  titleGold?: string | null;
 };
 
 // Shown until collections are published in Sanity (cards link to a built-in detail page).
@@ -24,6 +26,7 @@ export const FALLBACK_COLLECTIONS: CollectionCardData[] = [
     _id: "fallback-main-doors",
     slug: "main-doors-entrance",
     title: "Main Doors & Entrance",
+    titleGold: "Entrance",
     shortDescription:
       "Solid teakwood main doors, frames, and architectural entryways crafted for strength, security, and first impressions.",
     cardIcon: "door",
@@ -32,6 +35,7 @@ export const FALLBACK_COLLECTIONS: CollectionCardData[] = [
     _id: "fallback-wardrobes",
     slug: "teakwood-wardrobes-storage",
     title: "Teakwood Wardrobes & Storage",
+    titleGold: "Wardrobes & Storage",
     shortDescription:
       "Custom-built wardrobes, loft units, and integrated dressing spaces planned for clean, clutter-free rooms.",
     cardIcon: "wardrobe",
@@ -40,6 +44,7 @@ export const FALLBACK_COLLECTIONS: CollectionCardData[] = [
     _id: "fallback-beds",
     slug: "teakwood-designer-beds",
     title: "Teakwood Designer Beds",
+    titleGold: "Designer Beds",
     shortDescription:
       "Sturdy solid wood beds with upholstered or paneled headboards for everyday comfort and lasting support.",
     cardIcon: "bed",
@@ -48,6 +53,7 @@ export const FALLBACK_COLLECTIONS: CollectionCardData[] = [
     _id: "fallback-unjals",
     slug: "traditional-unjals-decor",
     title: "Traditional Unjals & Decor",
+    titleGold: "Unjals & Decor",
     shortDescription:
       "Classic wooden swings and handcrafted accents inspired by timeless Malabar aesthetics and warm hospitality.",
     cardIcon: "swing",
@@ -56,6 +62,7 @@ export const FALLBACK_COLLECTIONS: CollectionCardData[] = [
     _id: "fallback-center-tables",
     slug: "center-tables-living-accents",
     title: "Center Tables & Living Accents",
+    titleGold: "Living Accents",
     shortDescription:
       "Sculpted solid teakwood coffee and center tables that anchor living spaces with natural grain character.",
     cardIcon: "table",

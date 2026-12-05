@@ -2,9 +2,11 @@ import Image from "next/image";
 import { playfair } from "@/app/fonts";
 import BannerEdge, { BANNER_MIN_H } from "@/components/BannerEdge";
 import { hotspotStyle, type Hotspot } from "@/lib/collections";
+import { titleParts } from "@/lib/expertisePages";
 
 type Props = {
   title: string;
+  titleGold?: string | null;
   titleWhite?: string | null;
   titleBlue?: string | null;
   subtitle?: string | null;
@@ -16,6 +18,7 @@ type Props = {
 
 export default function CollectionHero({
   title,
+  titleGold,
   titleWhite,
   titleBlue,
   subtitle,
@@ -24,8 +27,13 @@ export default function CollectionHero({
   hotspot,
   features,
 }: Props) {
-  // Without a blue part the whole title is white
-  const white = titleBlue ? titleWhite || "" : titleWhite || title;
+  // "Title" + "Title: gold part" -> titleParts(). Gold part inside the title: highlighted there;
+  // not inside: added after the title in gold; empty: the last two words turn gold.
+  // The older "Hero title" fields (page hero section) still override when they are filled in.
+  const parts = titleParts(
+    titleWhite?.trim() || title,
+    titleBlue?.trim() || titleGold?.trim() || null,
+  );
   const tags = (features ?? []).filter((f) => f?.trim());
 
   return (
@@ -42,16 +50,24 @@ export default function CollectionHero({
           className="object-cover"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1D0B00]/95 via-[#2F1200]/85 to-[#2F1200]/70" />
+      {/* same scrim as the Our Expertise banner: strong behind the text, light over the photo */}
+      <div className="absolute inset-0 bg-[#280F01]/55 lg:bg-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#280F01]/90 via-[#280F01]/55 to-[#280F01]/5" />
+      <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#280F01]/70 to-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1338px] px-6 pb-16 pt-36 lg:px-12 lg:pb-20 lg:pt-[10rem]">
         <span aria-hidden className="mb-7 block h-[3px] w-14 rounded-full bg-[#D68921]" />
         <h1
           className={`${playfair.className} max-w-[900px] animate-fade-up text-4xl font-bold leading-[1.05] tracking-[-0.01em] text-[#f2e9dd] motion-reduce:animate-none sm:text-5xl lg:text-[3.75rem]`}
         >
-          {white && <span className="block">{white}</span>}
-          {titleBlue && (
-            <span className="block text-brand-gold">{titleBlue}</span>
+          {parts.map((p, i) =>
+            p.gold ? (
+              <span key={i} className="text-[#D68921]">
+                {p.text}
+              </span>
+            ) : (
+              <span key={i}>{p.text}</span>
+            ),
           )}
         </h1>
 

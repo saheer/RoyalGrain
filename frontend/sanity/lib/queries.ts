@@ -391,6 +391,7 @@ export const collectionBySlugQuery = groq`
     ${COLLECTION_CARD},
     ${seoFragment},
 
+    titleGold,
     heroTitleWhite,
     heroTitleBlue,
     heroSubtitle,
