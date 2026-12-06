@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import CollectionHero from "@/components/collection/CollectionHero";
+import CollectionIntro from "@/components/collection/CollectionIntro";
 import CollectionKeyFeatures from "@/components/collection/CollectionKeyFeatures";
 import CollectionWhySection from "@/components/collection/CollectionWhySection";
 import CollectionHighlightsGrid from "@/components/collection/CollectionHighlightsGrid";
@@ -133,6 +134,20 @@ async function CollectionContent({ params }: Props) {
         imageAlt={collection.heroImage ? collection.heroImageAlt : collection.imageAlt}
         hotspot={collection.heroImage ? collection.heroHotspot : collection.hotspot}
         features={collection.features}
+      />
+
+      <CollectionIntro
+        slug={slug}
+        heading={collection.introHeading}
+        headingGold={collection.introHeadingGold}
+        text={collection.introText}
+        image={collection.introImage}
+        imageAlt={collection.introImageAlt}
+        hotspot={collection.introHotspot}
+        features={collection.introFeatures}
+        fallbackImage={collection.whyImage || collection.image}
+        fallbackImageAlt={collection.whyImage ? collection.whyImageAlt : collection.imageAlt}
+        fallbackHotspot={collection.whyImage ? null : collection.hotspot}
       />
 
       <CollectionKeyFeatures

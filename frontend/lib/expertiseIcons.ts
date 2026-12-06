@@ -6,6 +6,7 @@
 export const EXPERTISE_ICON_KEYS = [
   "table", "chair", "sofa", "bed", "shelf", "wardrobe", "kitchen", "lamp",
   "door", "swing", "panel", "beams", "niche", "ruler", "compass", "palette", "sparkle",
+  "tree", "resize", "temple", "gear", "diamond", "shield", "chest",
   "office", "reception", "shop", "building", "home", "leaf", "award", "star", "check",
 ] as const;
 

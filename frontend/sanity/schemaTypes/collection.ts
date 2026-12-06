@@ -65,6 +65,27 @@ const objectList = (
     ],
   })
 
+// Icons for the intro strip. Values = keys in frontend/components/ExpertiseIcon.tsx
+const INTRO_ICONS = [
+  {title: 'Tree (solid teakwood)', value: 'tree'},
+  {title: 'Ruler / joinery', value: 'ruler'},
+  {title: 'Resize (custom sizes)', value: 'resize'},
+  {title: 'Bed', value: 'bed'},
+  {title: 'Sofa', value: 'sofa'},
+  {title: 'Armchair', value: 'chair'},
+  {title: 'Table', value: 'table'},
+  {title: 'Wardrobe', value: 'wardrobe'},
+  {title: 'Shelves / storage', value: 'shelf'},
+  {title: 'Storage chest', value: 'chest'},
+  {title: 'Door', value: 'door'},
+  {title: 'Temple / heritage', value: 'temple'},
+  {title: 'Gear / joinery', value: 'gear'},
+  {title: 'Diamond / finish', value: 'diamond'},
+  {title: 'Shield / durability', value: 'shield'},
+  {title: 'Check', value: 'check'},
+  {title: 'Leaf', value: 'leaf'},
+]
+
 const titleField = defineField({
   name: 'title',
   title: 'Title',
@@ -85,6 +106,7 @@ export default defineType({
   groups: [
     {name: 'card', title: '1 · Card & Menu', default: true},
     {name: 'hero', title: '2 · Page hero'},
+    {name: 'intro', title: '2b · Intro (below banner)'},
     {name: 'keyFeatures', title: '3 · Key Features (tabs)'},
     {name: 'why', title: '4 · Why do you need…'},
     {name: 'highlights', title: '5 · Highlights'},
@@ -197,6 +219,63 @@ export default defineType({
       'hero',
       'A navy tint is added automatically. Leave empty to reuse the featured image.',
     ),
+
+    // ---------- 2b · Intro section (right below the banner) ----------
+    defineField({
+      name: 'introHeading',
+      title: 'Section heading',
+      type: 'string',
+      group: 'intro',
+      description: 'The heading above the paragraph, e.g. “Timeless Comfort Anchored in Solid Teakwood”. Empty = the built-in text for this collection.',
+    }),
+    defineField({
+      name: 'introHeadingGold',
+      title: 'Gold part of the section heading',
+      type: 'string',
+      group: 'intro',
+      description: 'Optional. The END of the heading shown in gold, typed exactly as in the heading (e.g. “Solid Teakwood”). Empty = the last two words.',
+    }),
+    defineField({
+      name: 'introText',
+      title: 'Description',
+      type: 'text',
+      rows: 6,
+      group: 'intro',
+      description: 'The paragraph under the heading. Empty = the built-in text for this collection.',
+    }),
+    imageWithAlt(
+      'introImage',
+      'Showcase photo',
+      'intro',
+      'The rounded photo on the right. Empty = the "Why do you need…" photo, then the card photo.',
+    ),
+    defineField({
+      name: 'introFeatures',
+      title: 'Feature strip (4 items)',
+      type: 'array',
+      group: 'intro',
+      description: 'The four items under the photo: icon, bold title, short description. Empty = the built-in four for this collection. Drag to reorder.',
+      validation: (r) => r.max(4),
+      of: [
+        defineArrayMember({
+          name: 'introFeature',
+          type: 'object',
+          fields: [
+            defineField({
+              name: 'icon',
+              title: 'Icon',
+              type: 'string',
+              options: {list: INTRO_ICONS, layout: 'dropdown'},
+              description: 'Pick a ready-made icon, or upload your own below (the upload wins).',
+            }),
+            imageWithAlt('customIcon', 'Custom icon image (optional)'),
+            defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required()}),
+            defineField({name: 'description', title: 'Description', type: 'text', rows: 2}),
+          ],
+          preview: {select: {title: 'title', subtitle: 'description'}},
+        }),
+      ],
+    }),
 
     // ---------- 3 · Key Features (tabs) ----------
     defineField({
