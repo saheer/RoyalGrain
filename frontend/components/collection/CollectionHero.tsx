@@ -58,9 +58,10 @@ export default function CollectionHero({
       <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#280F01]/70 to-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1338px] px-6 pb-16 pt-36 lg:px-12 lg:pb-20 lg:pt-[10rem]">
+       <div className="w-full max-w-[690px]">
         <span aria-hidden className="mb-7 block h-[3px] w-14 rounded-full bg-[#D68921]" />
         <h1
-          className={`${playfair.className} max-w-[900px] animate-fade-up text-4xl font-bold leading-[1.05] tracking-[-0.01em] text-[#f2e9dd] motion-reduce:animate-none sm:text-5xl lg:text-[3.75rem]`}
+          className={`${playfair.className} max-w-full animate-fade-up text-4xl font-bold leading-[1.05] tracking-[-0.01em] text-[#f2e9dd] motion-reduce:animate-none sm:text-5xl lg:text-[3.75rem]`}
         >
           {parts.map((p, i) =>
             p.gold ? (
@@ -81,6 +82,7 @@ export default function CollectionHero({
             {subtitle}
           </p>
         )}
+       </div>
 
         {tags.length > 0 && (
           <ul className="mt-12 grid gap-x-8 gap-y-3 border-t border-white/15 pt-6 sm:grid-cols-2 lg:grid-cols-4">

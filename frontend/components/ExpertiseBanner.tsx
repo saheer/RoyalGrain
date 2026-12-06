@@ -63,7 +63,7 @@ export default function ExpertiseBanner({
       )}
 
       <div className="mx-auto w-full max-w-[1338px] px-6 pb-14 pt-36 lg:px-12 lg:pb-20 lg:pt-44">
-       <div className="w-full max-w-[680px]">
+       <div className="w-full max-w-[690px]">
         <p className="animate-fade-up break-words text-xs font-semibold uppercase tracking-[0.25em] text-brand-gold motion-reduce:animate-none">
           {eyebrow}
         </p>
