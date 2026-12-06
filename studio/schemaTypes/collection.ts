@@ -107,6 +107,8 @@ export default defineType({
     {name: 'card', title: '1 · Card & Menu', default: true},
     {name: 'hero', title: '2 · Page hero'},
     {name: 'intro', title: '2b · Intro (below banner)'},
+    {name: 'styles', title: '2c · Style cards'},
+    {name: 'craft', title: '2d · Experience section'},
     {name: 'keyFeatures', title: '3 · Key Features (tabs)'},
     {name: 'why', title: '4 · Why do you need…'},
     {name: 'highlights', title: '5 · Highlights'},
@@ -273,6 +275,95 @@ export default defineType({
             defineField({name: 'description', title: 'Description', type: 'text', rows: 2}),
           ],
           preview: {select: {title: 'title', subtitle: 'description'}},
+        }),
+      ],
+    }),
+
+    // ---------- 2c · Style cards (second section) ----------
+    defineField({
+      name: 'stylesHeading',
+      title: 'Section heading',
+      type: 'string',
+      group: 'styles',
+      description: 'e.g. “Designer Bed Styles”. Empty = the built-in heading for this collection.',
+    }),
+    defineField({
+      name: 'stylesHeadingGold',
+      title: 'Gold part of the section heading',
+      type: 'string',
+      group: 'styles',
+      description: 'Optional. The END of the heading shown in gold, typed exactly as in the heading (e.g. “Sofa Styles”). Empty = no gold.',
+    }),
+    defineField({
+      name: 'styleCards',
+      title: 'Style cards',
+      type: 'array',
+      group: 'styles',
+      description: 'Photo cards with a dark caption (4 per row). Empty = the built-in four for this collection. Add, drag to reorder, or remove.',
+      of: [
+        defineArrayMember({
+          name: 'styleCard',
+          type: 'object',
+          fields: [
+            imageWithAlt('image', 'Photo'),
+            defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required()}),
+            defineField({
+              name: 'link',
+              title: 'Link (optional)',
+              type: 'string',
+              description: 'A page (/contact-us), an anchor (#faq) or a full https:// address. Empty = the card is not clickable.',
+            }),
+          ],
+          preview: {select: {title: 'title', media: 'image'}},
+        }),
+      ],
+    }),
+
+    // ---------- 2d · Experience section (third section) ----------
+    imageWithAlt(
+      'craftImage',
+      'Showcase photo',
+      'craft',
+      'The rounded photo on the left. Empty = the "Why do you need…" photo, then the card photo.',
+    ),
+    defineField({
+      name: 'craftHeading',
+      title: 'Section heading',
+      type: 'string',
+      group: 'craft',
+      description: 'e.g. “Precision Woodwork Tailored to Your Space”. Empty = the built-in heading for this collection.',
+    }),
+    defineField({
+      name: 'craftHeadingGold',
+      title: 'Gold part of the section heading',
+      type: 'string',
+      group: 'craft',
+      description: 'Optional. The END of the heading shown in gold, typed exactly as in the heading. Empty = no gold.',
+    }),
+    defineField({
+      name: 'craftText',
+      title: 'Description',
+      type: 'text',
+      rows: 5,
+      group: 'craft',
+      description: 'The paragraph under the heading. Empty = the built-in text for this collection.',
+    }),
+    defineField({
+      name: 'craftStats',
+      title: 'Numbers (3 items)',
+      type: 'array',
+      group: 'craft',
+      description: 'The row under the paragraph, e.g. 30+ / Years Expertise. Empty = the built-in three. Drag to reorder.',
+      validation: (r) => r.max(3),
+      of: [
+        defineArrayMember({
+          name: 'craftStat',
+          type: 'object',
+          fields: [
+            defineField({name: 'value', title: 'Value', type: 'string', description: 'e.g. 30+, 50,000+, 100%', validation: (r) => r.required()}),
+            defineField({name: 'label', title: 'Label', type: 'string', description: 'e.g. Years Expertise'}),
+          ],
+          preview: {select: {title: 'value', subtitle: 'label'}},
         }),
       ],
     }),

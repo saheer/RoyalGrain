@@ -5,6 +5,8 @@ import Header from "@/components/Header";
 import CollectionHero from "@/components/collection/CollectionHero";
 import CollectionIntro from "@/components/collection/CollectionIntro";
 import { INTRO_BG, hasIntro } from "@/lib/collectionIntro";
+import CollectionStyles from "@/components/collection/CollectionStyles";
+import CollectionCraft from "@/components/collection/CollectionCraft";
 import CollectionKeyFeatures from "@/components/collection/CollectionKeyFeatures";
 import CollectionWhySection from "@/components/collection/CollectionWhySection";
 import CollectionHighlightsGrid from "@/components/collection/CollectionHighlightsGrid";
@@ -147,6 +149,30 @@ async function CollectionContent({ params }: Props) {
         imageAlt={collection.introImageAlt}
         hotspot={collection.introHotspot}
         features={collection.introFeatures}
+        fallbackImage={collection.whyImage || collection.image}
+        fallbackImageAlt={collection.whyImage ? collection.whyImageAlt : collection.imageAlt}
+        fallbackHotspot={collection.whyImage ? null : collection.hotspot}
+      />
+
+      <CollectionStyles
+        slug={slug}
+        heading={collection.stylesHeading}
+        headingGold={collection.stylesHeadingGold}
+        cards={collection.styleCards}
+        fallbackImage={collection.whyImage || collection.image}
+        fallbackImageAlt={collection.whyImage ? collection.whyImageAlt : collection.imageAlt}
+        fallbackHotspot={collection.whyImage ? null : collection.hotspot}
+      />
+
+      <CollectionCraft
+        slug={slug}
+        heading={collection.craftHeading}
+        headingGold={collection.craftHeadingGold}
+        text={collection.craftText}
+        image={collection.craftImage}
+        imageAlt={collection.craftImageAlt}
+        hotspot={collection.craftHotspot}
+        stats={collection.craftStats}
         fallbackImage={collection.whyImage || collection.image}
         fallbackImageAlt={collection.whyImage ? collection.whyImageAlt : collection.imageAlt}
         fallbackHotspot={collection.whyImage ? null : collection.hotspot}
