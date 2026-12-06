@@ -3,7 +3,7 @@ import { playfair } from "@/app/fonts";
 import ExpertiseIcon from "@/components/ExpertiseIcon";
 import LeafAccent from "@/components/LeafAccent";
 import { hotspotStyle, type Hotspot } from "@/lib/collections";
-import { getIntroDefaults, type IntroFeature } from "@/lib/collectionIntro";
+import { INTRO_BG, getIntroDefaults, type IntroFeature } from "@/lib/collectionIntro";
 import { titleParts } from "@/lib/expertisePages";
 
 type Props = {
@@ -55,7 +55,10 @@ export default function CollectionIntro({
   const parts = h ? titleParts(h, gold) : [];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#FAF0E1] py-14 lg:py-20">
+    <section
+      style={{ backgroundColor: INTRO_BG }}
+      className="relative isolate overflow-hidden py-14 lg:py-20"
+    >
       <LeafAccent corner="top-right" />
       <LeafAccent corner="bottom-left" />
 

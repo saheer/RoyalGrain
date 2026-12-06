@@ -14,6 +14,8 @@ type Props = {
   imageAlt?: string | null;
   hotspot?: Hotspot;
   features?: string[] | null;
+  /** colour of the section right below the banner (the wave edge blends into it) */
+  edgeColor?: string;
 };
 
 export default function CollectionHero({
@@ -26,6 +28,7 @@ export default function CollectionHero({
   imageAlt,
   hotspot,
   features,
+  edgeColor = "#FEF8F0",
 }: Props) {
   // Banner heading + gold part of the banner heading (Sanity > Collections > "2 · Page hero"),
   // independent of the collection Title (card, menu, URL). Gold part inside the heading:
@@ -101,7 +104,7 @@ export default function CollectionHero({
           </ul>
         )}
       </div>
-      <BannerEdge color="#FEF8F0" />
+      <BannerEdge color={edgeColor} />
     </section>
   );
 }

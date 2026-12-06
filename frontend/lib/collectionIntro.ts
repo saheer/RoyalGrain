@@ -2,6 +2,9 @@
 // Shown until the "2b · Intro (below banner)" tab of that collection is filled in Sanity;
 // every field the editor fills replaces its built-in counterpart.
 
+// Background of the intro section; the banner wave above it uses the same colour
+export const INTRO_BG = "#FAF0E1";
+
 export type IntroFeature = {
   _key?: string;
   icon?: string | null;
@@ -108,3 +111,10 @@ const BY_SLUG: Record<string, IntroDefaults> = {
 
 export const getIntroDefaults = (slug?: string | null): IntroDefaults | null =>
   (slug && BY_SLUG[slug]) || null;
+
+/** Will the intro section render? (the banner wave must match what sits right below it) */
+export const hasIntro = (
+  slug: string,
+  c: { introHeading?: string | null; introText?: string | null; introImage?: string | null; introFeatures?: unknown[] | null },
+) =>
+  !!(getIntroDefaults(slug) || c.introHeading?.trim() || c.introText?.trim() || c.introImage || c.introFeatures?.length);

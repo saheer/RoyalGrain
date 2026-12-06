@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import CollectionHero from "@/components/collection/CollectionHero";
 import CollectionIntro from "@/components/collection/CollectionIntro";
+import { INTRO_BG, hasIntro } from "@/lib/collectionIntro";
 import CollectionKeyFeatures from "@/components/collection/CollectionKeyFeatures";
 import CollectionWhySection from "@/components/collection/CollectionWhySection";
 import CollectionHighlightsGrid from "@/components/collection/CollectionHighlightsGrid";
@@ -134,6 +135,7 @@ async function CollectionContent({ params }: Props) {
         imageAlt={collection.heroImage ? collection.heroImageAlt : collection.imageAlt}
         hotspot={collection.heroImage ? collection.heroHotspot : collection.hotspot}
         features={collection.features}
+        edgeColor={hasIntro(slug, collection) ? INTRO_BG : "#FEF8F0"}
       />
 
       <CollectionIntro
