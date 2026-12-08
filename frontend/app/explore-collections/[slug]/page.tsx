@@ -187,9 +187,28 @@ async function CollectionContent({ params }: Props) {
       <CollectionCtaBanner
         eyebrow={collection.ctaEyebrow}
         heading={collection.ctaHeading}
+        headingGold={collection.ctaHeadingGold}
         text={collection.ctaText}
         buttonLabel={collection.ctaButtonLabel}
         link={collection.ctaLink}
+        image={collection.ctaImage}
+        imageAlt={collection.ctaImageAlt}
+        hotspot={collection.ctaHotspot}
+        fallbackImage={collection.heroImage || collection.image || collection.whyImage}
+        fallbackImageAlt={
+          collection.heroImage
+            ? collection.heroImageAlt
+            : collection.image
+              ? collection.imageAlt
+              : collection.whyImageAlt
+        }
+        fallbackHotspot={
+          collection.heroImage
+            ? collection.heroHotspot
+            : collection.image
+              ? collection.hotspot
+              : null
+        }
       />
 
       <WhyChooseSection

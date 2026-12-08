@@ -423,9 +423,13 @@ export const collectionBySlugQuery = groq`
 
     ctaEyebrow,
     ctaHeading,
+    ctaHeadingGold,
     ctaText,
     ctaButtonLabel,
     ctaLink,
+    "ctaImage": ctaImage.asset->url,
+    "ctaImageAlt": ctaImage.alt,
+    "ctaHotspot": ctaImage.hotspot{x, y},
     faqHeading,
     faqs[]{_key, question, answer}
   }

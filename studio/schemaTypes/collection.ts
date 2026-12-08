@@ -513,7 +513,7 @@ export default defineType({
     // ---------- 6 · Call to action ----------
     defineField({
       name: 'ctaEyebrow',
-      title: 'Small label',
+      title: 'Small label (optional)',
       type: 'string',
       group: 'cta',
       initialValue: "Let's talk",
@@ -524,6 +524,14 @@ export default defineType({
       type: 'string',
       group: 'cta',
       initialValue: 'Start your project with Royal Grain.',
+    }),
+    defineField({
+      name: 'ctaHeadingGold',
+      title: 'Heading: gold part',
+      type: 'string',
+      group: 'cta',
+      description:
+        'The words of the heading shown in gold. Empty: the last two words are gold.',
     }),
     defineField({
       name: 'ctaText',
@@ -554,6 +562,12 @@ export default defineType({
             !v || /^(\/|https?:\/\/)/.test(v) || 'Start with / for a page on this site, or https://',
         ),
     }),
+    imageWithAlt(
+      'ctaImage',
+      'Showcase photo (right side)',
+      'cta',
+      'Fills the right half of the card. Empty: a photo of this collection is used.',
+    ),
         // ---------- 9 · Why Choose (optional: overrides the shared list) ----------
     defineField({
       name: 'whyChooseHeading',
