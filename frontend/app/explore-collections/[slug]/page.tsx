@@ -125,6 +125,16 @@ async function CollectionContent({ params }: Props) {
         }
       : null;
 
+  // Distinct photos of this collection for style cards that have no photo of their own yet
+  const spareImages: { src: string; alt?: string | null; hotspot?: { x: number; y: number } | null }[] = [];
+  const addSpare = (src?: string | null, alt?: string | null, hotspot?: { x: number; y: number } | null) => {
+    if (src && !spareImages.some((i) => i.src === src)) spareImages.push({ src, alt, hotspot });
+  };
+  addSpare(collection.whyImage, collection.whyImageAlt);
+  addSpare(collection.image, collection.imageAlt, collection.hotspot);
+  addSpare(collection.heroImage, collection.heroImageAlt, collection.heroHotspot);
+  for (const k of collection.keyFeatures ?? []) addSpare(k?.image, k?.imageAlt);
+
   return (
     <>
       <CollectionHero
@@ -159,9 +169,7 @@ async function CollectionContent({ params }: Props) {
         heading={collection.stylesHeading}
         headingGold={collection.stylesHeadingGold}
         cards={collection.styleCards}
-        fallbackImage={collection.whyImage || collection.image}
-        fallbackImageAlt={collection.whyImage ? collection.whyImageAlt : collection.imageAlt}
-        fallbackHotspot={collection.whyImage ? null : collection.hotspot}
+        fallbackImages={spareImages}
       />
 
       <CollectionCraft

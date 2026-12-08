@@ -12,10 +12,8 @@ type Props = {
   heading?: string | null;
   headingGold?: string | null;
   cards?: StyleCard[] | null;
-  /** photo for cards that have none yet */
-  fallbackImage?: string | null;
-  fallbackImageAlt?: string | null;
-  fallbackHotspot?: Hotspot;
+  /** photos of the collection, handed out one by one to cards that have none of their own */
+  fallbackImages?: { src: string; alt?: string | null; hotspot?: Hotspot }[];
 };
 
 const CAPTION =
@@ -29,9 +27,7 @@ export default function CollectionStyles({
   heading,
   headingGold,
   cards,
-  fallbackImage,
-  fallbackImageAlt,
-  fallbackHotspot,
+  fallbackImages = [],
 }: Props) {
   const d = getStyleDefaults(slug);
 
@@ -73,9 +69,14 @@ export default function CollectionStyles({
 
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-6">
           {items.map((c, i) => {
-            const photo = c.image || fallbackImage;
-            const alt = c.image ? c.imageAlt : fallbackImageAlt;
-            const pos = c.image ? c.hotspot : fallbackHotspot;
+            // own photo first; otherwise a different collection photo per card (no repeats while
+            // the collection has enough photos)
+            const spare = fallbackImages.length
+              ? fallbackImages[i % fallbackImages.length]
+              : null;
+            const photo = c.image || spare?.src;
+            const alt = c.image ? c.imageAlt : spare?.alt;
+            const pos = c.image ? c.hotspot : spare?.hotspot;
             const link = c.link?.trim();
             const body = (
               <>
