@@ -97,6 +97,12 @@ const descField = (rows = 3) =>
 
 // One document per collection (the 4 solutions): feeds the /explore-collections cards and the
 // full /explore-collections/<slug> detail page.
+// Old sections: not shown on /explore-collections/<slug> any more. Hidden (not deleted), so
+// anything already saved in these fields stays in the dataset.
+const LEGACY_GROUPS = ['keyFeatures', 'why', 'highlights', 'benefits', 'cover', 'whyChoose']
+const hideLegacy = <T extends {group?: string | string[]}>(fields: T[]): T[] =>
+  fields.map((f) => (LEGACY_GROUPS.includes(String(f.group)) ? {...f, hidden: true} : f))
+
 // NOTE: the stored type name stays 'holiday' (renaming it would hide the existing documents
 // in the dataset). Everything editors see in Studio says "Collection".
 export default defineType({
@@ -106,20 +112,23 @@ export default defineType({
   groups: [
     {name: 'card', title: '1 · Card & Menu', default: true},
     {name: 'hero', title: '2 · Page hero'},
-    {name: 'intro', title: '2b · Intro (below banner)'},
-    {name: 'styles', title: '2c · Style cards'},
-    {name: 'craft', title: '2d · Experience section'},
-    {name: 'keyFeatures', title: '3 · Key Features (tabs)'},
-    {name: 'why', title: '4 · Why do you need…'},
-    {name: 'highlights', title: '5 · Highlights'},
-    {name: 'benefits', title: '6 · Benefits'},
-    {name: 'cover', title: '7 · What we cover'},
-    {name: 'cta', title: '8 · Call to action'},
-    {name: 'whyChoose', title: '9 · Why Choose (optional override)'},
-    {name: 'faq', title: '9 · FAQ'},
-    {name: 'seo', title: 'SEO'},
+    {name: 'intro', title: '3 · Intro (below banner)'},
+    {name: 'styles', title: '4 · Style cards'},
+    {name: 'craft', title: '5 · Experience section'},
+    {name: 'cta', title: '6 · Call to action'},
+    {name: 'faq', title: '7 · FAQ'},
+    {name: 'seo', title: '8 · SEO'},
+    // Old sections that no longer appear on the page. Their fields are hidden below (the saved
+    // data is kept), so these tabs never show in Studio.
+    {name: 'keyFeatures', title: 'Old · Key Features'},
+    {name: 'why', title: 'Old · Why do you need…'},
+    {name: 'highlights', title: 'Old · Highlights'},
+    {name: 'benefits', title: 'Old · Benefits'},
+    {name: 'cover', title: 'Old · What we cover'},
+    {name: 'whyChoose', title: 'Old · Why Choose override'},
   ],
-  fields: [
+
+  fields: hideLegacy([
     // ---------- 1 · Card, menu and basics ----------
     defineField({
       name: 'title',
@@ -222,7 +231,7 @@ export default defineType({
       'A navy tint is added automatically. Leave empty to reuse the featured image.',
     ),
 
-    // ---------- 2b · Intro section (right below the banner) ----------
+    // ---------- 3 · Intro section (right below the banner) ----------
     defineField({
       name: 'introHeading',
       title: 'Section heading',
@@ -279,7 +288,7 @@ export default defineType({
       ],
     }),
 
-    // ---------- 2c · Style cards (second section) ----------
+    // ---------- 4 · Style cards (second section) ----------
     defineField({
       name: 'stylesHeading',
       title: 'Section heading',
@@ -308,18 +317,25 @@ export default defineType({
             imageWithAlt('image', 'Photo'),
             defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required()}),
             defineField({
+              name: 'description',
+              title: 'Description (optional)',
+              type: 'text',
+              rows: 2,
+              description: 'One or two short lines shown under the title in the dark panel.',
+            }),
+            defineField({
               name: 'link',
               title: 'Link (optional)',
               type: 'string',
               description: 'A page (/contact-us), an anchor (#faq) or a full https:// address. Empty = the card is not clickable.',
             }),
           ],
-          preview: {select: {title: 'title', media: 'image'}},
+          preview: {select: {title: 'title', subtitle: 'description', media: 'image'}},
         }),
       ],
     }),
 
-    // ---------- 2d · Experience section (third section) ----------
+    // ---------- 5 · Experience section (third section) ----------
     imageWithAlt(
       'craftImage',
       'Showcase photo',
@@ -494,7 +510,7 @@ export default defineType({
       true,
     ),
 
-    // ---------- 8 · Call to action ----------
+    // ---------- 6 · Call to action ----------
     defineField({
       name: 'ctaEyebrow',
       title: 'Small label',
@@ -556,7 +572,7 @@ export default defineType({
       'Leave EMPTY to show the shared list from Explore Collections Page. Fill it only to show different strengths on this collection.',
       true, // inline-SVG preview: use the same last two arguments as your "Benefit cards" list
     ),
-    // ---------- 9 · FAQ ----------
+    // ---------- 7 · FAQ ----------
     defineField({
       name: 'faqHeading',
       title: 'Section heading',
@@ -588,7 +604,7 @@ export default defineType({
       'The first question opens by default. Drag to reorder.',
     ),
     defineField({name: 'seo', title: 'SEO', type: 'seoFields', group: 'seo'}),
-  ],
+  ]),
   orderings: [
     {title: 'Display order', name: 'orderAsc', by: [{field: 'order', direction: 'asc'}]},
   ],
