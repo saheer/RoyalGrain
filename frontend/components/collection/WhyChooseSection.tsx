@@ -1,6 +1,6 @@
+import Image from "next/image";
 import { playfair } from "@/app/fonts";
 import CollectionIcon from "@/components/collection/CollectionIcon";
-import LeafAccent from "@/components/LeafAccent";
 import { titleParts } from "@/lib/expertisePages";
 
 type Item = {
@@ -11,13 +11,14 @@ type Item = {
 };
 
 const SVG =
-  '<svg viewBox="0 0 64 64" fill="none" stroke="#D68921" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+  '<svg viewBox="0 0 64 64" fill="none" stroke="#E0A247" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
 
-// Gold line icons for cards whose icon has not been entered in Sanity (timber, craftsman, home)
+// Gold line-art icons, used for cards whose icon has not been entered in Sanity:
+// stacked logs, a craftsman planing timber, a house with sofa, plant and pendant lamp
 const GOLD_ICONS = [
-  `${SVG}<circle cx="22" cy="42" r="10"/><circle cx="22" cy="42" r="6"/><circle cx="22" cy="42" r="2"/><circle cx="42" cy="42" r="10"/><circle cx="42" cy="42" r="6"/><circle cx="42" cy="42" r="2"/><circle cx="32" cy="23" r="10"/><circle cx="32" cy="23" r="6"/><circle cx="32" cy="23" r="2"/></svg>`,
-  `${SVG}<path d="M8 46h48M13 46l4-13h29l6 13"/><path d="M26 33c0-6 4-10 8-10h7"/><path d="M31 33l4 13"/><path d="M44 22c4-4 9-2 9 2s-5 5-9 2"/></svg>`,
-  `${SVG}<path d="M8 30 32 10l24 20M14 27v27h36V27"/><path d="M23 47v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M21 47h22M25 47v4M39 47v4"/></svg>`,
+  `${SVG}<path d="M31 15h13a8 8 0 0 1 0 16H31"/><path d="M23 34h14a8 8 0 0 1 0 16H23"/><path d="M42 34h4a8 8 0 0 1 0 16h-4"/><circle cx="31" cy="23" r="8"/><circle cx="31" cy="23" r="4.8"/><circle cx="31" cy="23" r="1.6"/><circle cx="19" cy="42" r="8"/><circle cx="19" cy="42" r="4.8"/><circle cx="19" cy="42" r="1.6"/><circle cx="39" cy="42" r="8"/><circle cx="39" cy="42" r="4.8"/><circle cx="39" cy="42" r="1.6"/></svg>`,
+  `${SVG}<circle cx="37" cy="11" r="5.5"/><path d="M33 8c1-3 6-4 8-1"/><path d="M33 17c-7 3-13 11-15 20l-3 10"/><path d="M41 17c4 5 8 11 11 18"/><path d="M26 28c-3 6-5 11-5 19M44 23c4 2 7 5 8 8"/><path d="M10 51h46M14 51v-5h38v5"/><path d="M33 46l5-5h13"/><path d="M52 38c3-2 5 0 4 3"/></svg>`,
+  `${SVG}<path d="M8 31 32 10l24 21"/><path d="M45 20v-7h6v13"/><path d="M13 28v26M51 28v26"/><path d="M6 54h52"/><path d="M32 17v7"/><path d="M28 31a4 4 0 0 1 8 0z"/><path d="M23 50v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M21 50h22M25 50v3M39 50v3"/><path d="M19 50V40M19 44c-3-1-5-4-5-6 3 0 5 3 5 6zM19 42c3-1 5-4 5-6-3 0-5 3-5 6z"/><rect x="45" y="44" width="5" height="6"/></svg>`,
 ];
 
 // Shown until the strengths are entered in Sanity, so the section never disappears
@@ -57,18 +58,34 @@ export default function WhyChooseSection({
   return (
     <section
       aria-labelledby="why-choose-heading"
-      className="relative isolate overflow-hidden bg-[#FEF8F0] py-16 lg:py-24"
+      className="relative isolate overflow-hidden bg-[#FBF1E4] py-16 lg:py-24"
     >
-      <LeafAccent corner="top-right" />
+      {/* soft leaf branch in the top-left corner: behind the content, clipped by the section,
+          hidden on small screens (same artwork as the other corner accents) */}
+      <Image
+        src="/leaves/leaf-2.webp"
+        alt=""
+        aria-hidden
+        width={1000}
+        height={946}
+        priority={false}
+        className="pointer-events-none absolute left-0 top-0 -z-10 hidden w-40 select-none opacity-75 md:block lg:w-56 xl:w-64"
+        style={{
+          WebkitMaskImage:
+            "radial-gradient(ellipse 110% 110% at 0% 0%, #000 50%, transparent 100%)",
+          maskImage:
+            "radial-gradient(ellipse 110% 110% at 0% 0%, #000 50%, transparent 100%)",
+        }}
+      />
 
       <div className="mx-auto max-w-[1338px] px-6 lg:px-12">
         <h2
           id="why-choose-heading"
-          className={`${playfair.className} mx-auto max-w-[760px] break-words text-center text-3xl font-bold leading-[1.1] tracking-tight text-[#2F1200] lg:text-[2.75rem]`}
+          className={`${playfair.className} break-words text-center text-3xl font-bold leading-[1.1] tracking-tight text-[#2C1508] sm:text-4xl lg:whitespace-nowrap lg:text-[2.75rem]`}
         >
           {parts.map((p, i) =>
             p.gold ? (
-              <span key={i} className="text-[#D68921]">
+              <span key={i} className="text-[#C67D1B]">
                 {p.text}
               </span>
             ) : (
@@ -77,32 +94,35 @@ export default function WhyChooseSection({
           )}
         </h2>
 
-        {/* gold rule with a small diamond in the middle */}
-        <div aria-hidden className="mt-5 flex items-center justify-center gap-3">
-          <span className="h-px w-24 bg-[#D68921]/70 sm:w-40" />
-          <span className="h-2.5 w-2.5 rotate-45 border border-[#D68921]" />
-          <span className="h-px w-24 bg-[#D68921]/70 sm:w-40" />
-        </div>
-
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-7">
           {cards.map((c, i) => (
             <li
               key={c._key}
-              className="flex min-w-0 flex-col items-center rounded-2xl border border-[#D68921]/60 bg-[linear-gradient(145deg,#4A1F08_0%,#301200_48%,#2A0F01_100%)] px-6 py-8 text-center shadow-[0_22px_40px_-22px_rgba(47,18,0,0.75)] transition-colors duration-300 hover:border-[#D68921] lg:px-8 lg:py-9"
+              className="relative flex min-w-0 flex-col items-center overflow-hidden rounded-2xl border border-[#C67D1B]/80 bg-[linear-gradient(145deg,#341503_0%,#2D1102_55%,#260E01_100%)] px-6 py-9 text-center shadow-[0_24px_40px_-20px_rgba(38,14,1,0.75)] lg:px-8 lg:py-11"
             >
+              {/* warm light flare from the top-left corner */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_75%_at_0%_0%,rgba(224,162,71,0.38)_0%,rgba(224,162,71,0.1)_38%,transparent_65%)]"
+              />
+              {/* brighter gold edge along the top and left */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-2xl border border-transparent border-l-[#EDBB6B]/80 border-t-[#EDBB6B]/80"
+              />
               <CollectionIcon
                 src={c.icon || GOLD_ICONS[i % GOLD_ICONS.length]}
-                className="h-14 w-14"
+                className="relative h-16 w-16"
               />
               <span
                 aria-hidden
-                className="mt-4 h-px w-28 bg-gradient-to-r from-transparent via-[#D68921] to-transparent"
+                className="relative mt-3 h-px w-36 bg-gradient-to-r from-transparent via-[#D4933B] to-transparent"
               />
-              <h3 className="mt-5 break-words text-[15px] font-semibold text-[#F3DDB0]">
+              <h3 className="relative mt-6 break-words text-[18px] font-semibold leading-snug text-[#F5E6D3] lg:text-[20px]">
                 {c.title}
               </h3>
               {c.description && (
-                <p className="mx-auto mt-2 max-w-[300px] text-[13px] leading-[1.6] text-[#f2e9dd]/75">
+                <p className="relative mx-auto mt-3 max-w-[320px] text-[13.5px] leading-[1.65] text-[#EADBC8] lg:text-[14px]">
                   {c.description}
                 </p>
               )}
