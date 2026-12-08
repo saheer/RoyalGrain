@@ -16,8 +16,8 @@ type Props = {
   fallbackImages?: { src: string; alt?: string | null; hotspot?: Hotspot }[];
 };
 
-const CAPTION =
-  "flex items-center justify-between gap-3 bg-[#2F1200] px-5 py-4 text-[16px] font-medium leading-snug text-[#f2e9dd] lg:px-6 lg:py-5 lg:text-[17px]";
+// the caption grows to fill the card, so every card in a row ends at the same height
+const CAPTION = "flex flex-1 flex-col bg-[#2F1200] px-5 py-4 text-[#f2e9dd] lg:px-6 lg:py-5";
 
 // Second section of /explore-collections/<slug>: heading + a row of photo cards with a dark
 // teakwood caption. Editable in Sanity > Collections > "2c · Style cards"; empty fields use the
@@ -36,7 +36,9 @@ export default function CollectionStyles({
   const gold = heading?.trim() ? headingGold?.trim() : headingGold?.trim() || d?.gold;
   const own = (cards ?? []).filter((c) => c?.title?.trim());
   const items: StyleCard[] =
-    own.length > 0 ? own : (d?.cards ?? []).map((title) => ({ title }));
+    own.length > 0
+      ? own
+      : (d?.cards ?? []).map(([title, description]) => ({ title, description }));
 
   if (items.length === 0) return null;
 
@@ -80,7 +82,7 @@ export default function CollectionStyles({
             const link = c.link?.trim();
             const body = (
               <>
-                <div className="relative aspect-[4/3.2] w-full bg-[#e9d9c2]">
+                <div className="relative aspect-[4/3.2] w-full shrink-0 bg-[#e9d9c2]">
                   {photo && (
                     <Image
                       src={photo}
@@ -93,24 +95,33 @@ export default function CollectionStyles({
                   )}
                 </div>
                 <div className={CAPTION}>
-                  <span className="min-w-0 break-words">{c.title}</span>
-                  <ArrowIcon className="h-4 w-4 shrink-0 text-[#D68921] transition-transform duration-300 group-hover/card:translate-x-1 motion-reduce:transition-none" />
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-words text-[16px] font-medium leading-snug lg:text-[17px]">
+                      {c.title}
+                    </span>
+                    <ArrowIcon className="mt-1 h-4 w-4 shrink-0 text-[#D68921] transition-transform duration-300 group-hover/card:translate-x-1 motion-reduce:transition-none" />
+                  </div>
+                  {c.description?.trim() && (
+                    <p className="mt-2 text-[13.5px] leading-[1.6] text-[#f2e9dd]/70">
+                      {c.description}
+                    </p>
+                  )}
                 </div>
               </>
             );
             const card =
-              "group/card block min-w-0 overflow-hidden rounded-3xl shadow-[0_14px_30px_-16px_rgba(47,18,0,0.5)]";
+              "group/card flex h-full min-w-0 flex-col overflow-hidden rounded-3xl shadow-[0_14px_30px_-16px_rgba(47,18,0,0.5)]";
             return (
-              <li key={c._key ?? `${c.title}-${i}`} className="min-w-0">
+              <li key={c._key ?? `${c.title}-${i}`} className="flex min-w-0">
                 {link ? (
                   <SmartLink
                     href={link}
-                    className={`${card} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]`}
+                    className={`${card} w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]`}
                   >
                     {body}
                   </SmartLink>
                 ) : (
-                  <div className={card}>{body}</div>
+                  <div className={`${card} w-full`}>{body}</div>
                 )}
               </li>
             );

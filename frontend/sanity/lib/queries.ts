@@ -236,7 +236,7 @@ export const contactQuery = groq`
     description,
     stylesHeading,
     stylesHeadingGold,
-    styleCards[]{_key, title, link, "image": image.asset->url, "imageAlt": image.alt, "hotspot": image.hotspot{x, y}},
+    styleCards[]{_key, title, description, link, "image": image.asset->url, "imageAlt": image.alt, "hotspot": image.hotspot{x, y}},
     craftHeading,
     craftHeadingGold,
     craftText,
