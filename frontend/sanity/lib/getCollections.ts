@@ -7,21 +7,22 @@ import {
   exploreCollectionsPageQuery,
 } from './queries'
 
-// Same pattern as the other fetchers, but with the short 'seconds' lifetime: an edit published in
-// Studio shows up on the next reload or two, even when the revalidate webhook is not connected
-// (local development, a missing SANITY_REVALIDATE_SECRET). The "collections" tag still refreshes
-// everything instantly (see app/api/revalidate/route.ts).
+// Same pattern as the other fetchers, with a shorter refresh: content is re-checked at most 30 s
+// after an edit, even when the revalidate webhook is not connected, and the "collections" tag
+// still refreshes it instantly (see app/api/revalidate/route.ts).
+// Keep `expire` at 5 minutes or more: with cacheComponents, a cache that expires sooner (the
+// built-in 'seconds' profile) is treated as runtime data and breaks prerendering.
 
 export async function getExploreCollectionsPage() {
   'use cache'
-  cacheLife('seconds')
+  cacheLife({stale: 30, revalidate: 30, expire: 3600})
   cacheTag('collections')
   return client.fetch(exploreCollectionsPageQuery)
 }
 
 export async function getCollectionsList() {
   'use cache'
-  cacheLife('seconds')
+  cacheLife({stale: 30, revalidate: 30, expire: 3600})
   cacheTag('collections')
   return client.fetch(collectionsListQuery)
 }
@@ -29,14 +30,14 @@ export async function getCollectionsList() {
 // One collection, or null when the slug doesn't exist
 export async function getCollection(slug: string) {
   'use cache'
-  cacheLife('seconds')
+  cacheLife({stale: 30, revalidate: 30, expire: 3600})
   cacheTag('collections')
   return client.fetch(collectionBySlugQuery, {slug})
 }
 
 export async function getCollectionSlugs(): Promise<{slug: string}[]> {
   'use cache'
-  cacheLife('seconds')
+  cacheLife({stale: 30, revalidate: 30, expire: 3600})
   cacheTag('collections')
   return client.fetch(collectionSlugsQuery)
 }
