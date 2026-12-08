@@ -416,33 +416,16 @@ export const collectionBySlugQuery = groq`
     "heroImageAlt": heroImage.alt,
     "heroHotspot": heroImage.hotspot{x, y},
 
-    keyFeaturesHeading,
-    keyFeaturesIntro,
-    keyFeatures[]{_key, tabLabel, title, description, "image": image.asset->url, "imageAlt": image.alt},
-
-    whyHeading,
-    whyText,
-    whyPoints,
+    // Photos of the old hidden sections: only used as spare pictures for cards without a photo
+    keyFeatures[]{_key, "image": image.asset->url, "imageAlt": image.alt},
     "whyImage": whyImage.asset->url,
     "whyImageAlt": whyImage.alt,
-
-    highlightsHeading,
-    highlightItems[]{_key, title, description, "image": image.asset->url, "imageAlt": image.alt},
-
-    benefitsHeading,
-    benefits[]{_key, title, description, "icon": coalesce(icon.asset->url, icon)},
-
-    coverHeading,
-    coverIntro,
-    coverItems[]{_key, title, description, "icon": coalesce(icon.asset->url, icon)},
 
     ctaEyebrow,
     ctaHeading,
     ctaText,
     ctaButtonLabel,
     ctaLink,
-    whyChooseHeading,
-    whyChooseItems[]{_key, title, description, "icon": coalesce(icon.asset->url, icon)},
     faqHeading,
     faqs[]{_key, question, answer}
   }

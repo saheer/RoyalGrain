@@ -7,12 +7,8 @@ import CollectionIntro from "@/components/collection/CollectionIntro";
 import { INTRO_BG, hasIntro } from "@/lib/collectionIntro";
 import CollectionStyles from "@/components/collection/CollectionStyles";
 import CollectionCraft from "@/components/collection/CollectionCraft";
-import CollectionKeyFeatures from "@/components/collection/CollectionKeyFeatures";
-import CollectionWhySection from "@/components/collection/CollectionWhySection";
-import CollectionHighlightsGrid from "@/components/collection/CollectionHighlightsGrid";
-import CollectionBenefits from "@/components/collection/CollectionBenefits";
-import CollectionCoverGrid from "@/components/collection/CollectionCoverGrid";
 import CollectionCtaBanner from "@/components/collection/CollectionCtaBanner";
+import { defaultCollectionFaqs } from "@/lib/collectionFaq";
 import WhyChooseSection from "@/components/collection/WhyChooseSection";
 import FaqAccordion from "@/components/collection/FaqAccordion";
 import {
@@ -50,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description:
         ("heroSubtitle" in collection && collection.heroSubtitle) ||
         collection.shortDescription ||
-        ("keyFeatures" in collection ? collection.keyFeatures : null),
+        ("introText" in collection ? collection.introText : null),
       keywords: [
         `${collection.title} Kerala`,
         "solid teakwood furniture",
@@ -106,10 +102,12 @@ async function CollectionContent({ params }: Props) {
   const collection: any = cms ?? fallbackCollection(slug);
   if (!collection) notFound();
 
-  const faqs = (collection.faqs ?? []).filter(
+  // Questions from Sanity ("7 · FAQ"); built-in questions until some are saved there
+  const ownFaqs = (collection.faqs ?? []).filter(
     (f: { question?: string; answer?: string }) =>
       f?.question?.trim() && f?.answer?.trim(),
   );
+  const faqs = ownFaqs.length > 0 ? ownFaqs : defaultCollectionFaqs(collection.title ?? "");
 
   // Structured data so search engines can show the questions as rich results
   const faqJsonLd =
@@ -186,38 +184,6 @@ async function CollectionContent({ params }: Props) {
         fallbackHotspot={collection.whyImage ? null : collection.hotspot}
       />
 
-      <CollectionKeyFeatures
-        heading={collection.keyFeaturesHeading}
-        intro={collection.keyFeaturesIntro}
-        items={collection.keyFeatures}
-      />
-
-      <CollectionWhySection
-        heading={collection.whyHeading || `Why choose ${collection.title}?`}
-        text={collection.whyText}
-        points={collection.whyPoints}
-        image={collection.whyImage}
-        imageAlt={collection.whyImageAlt}
-      />
-
-      <CollectionHighlightsGrid
-        heading={collection.highlightsHeading}
-        items={collection.highlightItems}
-      />
-
-      <CollectionBenefits
-        heading={
-          collection.benefitsHeading || `What makes ${collection.title} special?`
-        }
-        items={collection.benefits}
-      />
-
-      <CollectionCoverGrid
-        heading={collection.coverHeading}
-        intro={collection.coverIntro}
-        items={collection.coverItems}
-      />
-
       <CollectionCtaBanner
         eyebrow={collection.ctaEyebrow}
         heading={collection.ctaHeading}
@@ -227,12 +193,8 @@ async function CollectionContent({ params }: Props) {
       />
 
       <WhyChooseSection
-        heading={collection.whyChooseHeading || shared?.whyChooseHeading}
-        items={
-          collection.whyChooseItems?.length
-            ? collection.whyChooseItems
-            : shared?.whyChooseItems
-        }
+        heading={shared?.whyChooseHeading}
+        items={shared?.whyChooseItems}
       />
 
       <FaqAccordion heading={collection.faqHeading} items={faqs} />
