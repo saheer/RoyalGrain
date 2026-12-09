@@ -99,7 +99,7 @@ const descField = (rows = 3) =>
 // full /explore-collections/<slug> detail page.
 // Old sections: not shown on /explore-collections/<slug> any more. Hidden (not deleted), so
 // anything already saved in these fields stays in the dataset.
-const LEGACY_GROUPS = ['keyFeatures', 'why', 'highlights', 'benefits', 'cover', 'whyChoose']
+const LEGACY_GROUPS = ['keyFeatures', 'why', 'highlights', 'benefits', 'cover']
 const hideLegacy = <T extends {group?: string | string[]}>(fields: T[]): T[] =>
   fields.map((f) => (LEGACY_GROUPS.includes(String(f.group)) ? {...f, hidden: true} : f))
 
@@ -116,8 +116,9 @@ export default defineType({
     {name: 'styles', title: '4 · Style cards'},
     {name: 'craft', title: '5 · Experience section'},
     {name: 'cta', title: '6 · Call to action'},
-    {name: 'faq', title: '7 · FAQ'},
-    {name: 'seo', title: '8 · SEO'},
+    {name: 'whyChoose', title: '7 · Why Choose'},
+    {name: 'faq', title: '8 · FAQ'},
+    {name: 'seo', title: '9 · SEO'},
     // Old sections that no longer appear on the page. Their fields are hidden below (the saved
     // data is kept), so these tabs never show in Studio.
     {name: 'keyFeatures', title: 'Old · Key Features'},
@@ -125,7 +126,6 @@ export default defineType({
     {name: 'highlights', title: 'Old · Highlights'},
     {name: 'benefits', title: 'Old · Benefits'},
     {name: 'cover', title: 'Old · What we cover'},
-    {name: 'whyChoose', title: 'Old · Why Choose override'},
   ],
 
   fields: hideLegacy([
@@ -568,25 +568,79 @@ export default defineType({
       'cta',
       'Fills the right half of the card. Empty: a photo of this collection is used.',
     ),
-        // ---------- 9 · Why Choose (optional: overrides the shared list) ----------
+    // ---------- 7 · Why Choose ----------
     defineField({
       name: 'whyChooseHeading',
-      title: 'Heading (optional)',
+      title: 'Heading',
       type: 'string',
       group: 'whyChoose',
-      description: 'Leave empty to use the shared heading from Explore Collections Page.',
+      initialValue: 'Why Choose',
+      description:
+        'White part of the heading. Leave the whole section empty to use the shared content from Explore Collections Page.',
     }),
-    objectList(
-      'whyChooseItems',
-      'Strengths (optional)',
-      'whyChoose',
-      'strength',
-      [iconField, titleField, descField(2)],
-      {icon: 'icon', title: 'title', subtitle: 'description'},
-      'Leave EMPTY to show the shared list from Explore Collections Page. Fill it only to show different strengths on this collection.',
-      true, // inline-SVG preview: use the same last two arguments as your "Benefit cards" list
-    ),
-    // ---------- 7 · FAQ ----------
+    defineField({
+      name: 'whyChooseHeadingGold',
+      title: 'Heading: gold part',
+      type: 'string',
+      group: 'whyChoose',
+      initialValue: 'Royal Grain',
+      description: 'Shown in gold after the heading.',
+    }),
+    defineField({
+      name: 'whyChooseItems',
+      title: 'Cards',
+      type: 'array',
+      group: 'whyChoose',
+      description:
+        'Dark cards, 3 per row. Add, edit and drag to reorder. Without an icon the section shows its built-in gold line icons.',
+      initialValue: [
+        {
+          _type: 'strength',
+          title: '100% Pure Teakwood',
+          description:
+            'Authentic, premium solid teakwood selected for lasting strength and natural beauty.',
+        },
+        {
+          _type: 'strength',
+          title: 'Master Craftsmanship',
+          description:
+            'Rooted in traditional craft, refined with modern precision by skilled artisans.',
+        },
+        {
+          _type: 'strength',
+          title: 'Bespoke Interiors',
+          description:
+            'Custom-built furniture and interiors, thoughtfully tailored to your space.',
+        },
+      ],
+      of: [
+        defineArrayMember({
+          name: 'strength',
+          type: 'object',
+          fields: [
+            titleField,
+            descField(3),
+            imageWithAlt(
+              'iconImage',
+              'Icon / image (optional)',
+              undefined,
+              'Upload your own icon (PNG, SVG or photo). Empty: the built-in gold icon for this card is used.',
+            ),
+            defineField({
+              ...iconField,
+              name: 'icon',
+              title: 'Icon (SVG, older cards)',
+              description:
+                'Older way of adding an icon. The uploaded Icon / image above is used first.',
+            } as any),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'description', media: 'iconImage'},
+          },
+        }),
+      ],
+    }),
+    // ---------- 8 · FAQ ----------
     defineField({
       name: 'faqHeading',
       title: 'Section heading',

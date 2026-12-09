@@ -148,20 +148,40 @@ export default async function ExploreCollectionsPage() {
                 </p>
               </div>
 
-              {/* 3 cards on the first row, 2 wider cards on the second (6-column grid) */}
-              <div className="mt-16 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:mt-20 lg:grid-cols-6">
-                {collections.map((c, i) => (
-                  <div
-                    key={c._id}
-                    className={`min-w-0 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
-                      collections.length % 2 === 1 && i === collections.length - 1
-                        ? "sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.75rem)] lg:max-w-none"
-                        : ""
-                    }`}
-                  >
-                    <CollectionCard collection={c} priority={i === 0} />
-                  </div>
-                ))}
+              {/* Every card has the same width on desktop. Rows of 3; a short last row is centred:
+                  6 -> 3+3, 5 -> 3+2, 4 -> 2+2, 7 -> 3+3+1 (6-column grid, each card spans 2) */}
+              <div
+                className={`mt-16 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:mt-20 ${
+                  collections.length === 4
+                    ? "lg:mx-auto lg:max-w-[880px] lg:grid-cols-2"
+                    : "lg:grid-cols-6"
+                }`}
+              >
+                {collections.map((c, i) => {
+                  const n = collections.length;
+                  const rest = n % 3;
+                  const fromLast = n - 1 - i; // 0 = last card
+                  // position of a card in the short last row (desktop, 6 columns)
+                  let lgPlace = "lg:col-span-2";
+                  if (n !== 4 && rest === 2 && fromLast <= 1) {
+                    lgPlace = fromLast === 1 ? "lg:col-span-2 lg:col-start-2" : "lg:col-span-2 lg:col-start-4";
+                  } else if (n !== 4 && rest === 1 && fromLast === 0) {
+                    lgPlace = "lg:col-span-2 lg:col-start-3";
+                  }
+                  if (n === 4) lgPlace = "lg:col-span-1";
+                  return (
+                    <div
+                      key={c._id}
+                      className={`min-w-0 ${lgPlace} ${
+                        n % 2 === 1 && fromLast === 0
+                          ? "sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.75rem)] lg:mx-0 lg:max-w-none"
+                          : ""
+                      }`}
+                    >
+                      <CollectionCard collection={c} priority={i === 0} />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>

@@ -421,6 +421,9 @@ export const collectionBySlugQuery = groq`
     "whyImage": whyImage.asset->url,
     "whyImageAlt": whyImage.alt,
 
+    whyChooseHeading,
+    whyChooseHeadingGold,
+    whyChooseItems[]{_key, title, description, "iconImage": iconImage.asset->url, "icon": coalesce(icon.asset->url, icon)},
     ctaEyebrow,
     ctaHeading,
     ctaHeadingGold,

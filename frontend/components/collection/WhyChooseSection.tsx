@@ -8,6 +8,8 @@ type Item = {
   title?: string | null;
   description?: string | null;
   icon?: unknown;
+  /** uploaded icon / image (preferred over `icon`) */
+  iconImage?: string | null;
 };
 
 const SVG =
@@ -43,17 +45,24 @@ const DEFAULT_ITEMS: Item[] = [
   },
 ];
 
+// Editable in Sanity > Collections > "7 · Why Choose" (this collection) or, for every
+// collection at once, Explore Collections Page > "Shared: Why Choose".
 export default function WhyChooseSection({
   heading,
+  headingGold,
   items,
 }: {
   heading?: string | null;
+  headingGold?: string | null;
   items?: Item[] | null;
 }) {
   const fromCms = (items ?? []).filter((i) => i?.title?.trim());
   const cards = fromCms.length > 0 ? fromCms : DEFAULT_ITEMS;
   // "Royal Grain" (the last two words) is gold, as on every other heading
-  const parts = titleParts(heading?.trim() || "Why Choose Royal Grain");
+  const parts = titleParts(
+    heading?.trim() || "Why Choose Royal Grain",
+    headingGold,
+  );
 
   return (
     <section
@@ -111,7 +120,7 @@ export default function WhyChooseSection({
                 className="pointer-events-none absolute inset-0 rounded-2xl border border-transparent border-l-[#EDBB6B]/80 border-t-[#EDBB6B]/80"
               />
               <CollectionIcon
-                src={c.icon || GOLD_ICONS[i % GOLD_ICONS.length]}
+                src={c.iconImage || c.icon || GOLD_ICONS[i % GOLD_ICONS.length]}
                 className="relative h-16 w-16"
               />
               <span

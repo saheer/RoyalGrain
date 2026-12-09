@@ -102,7 +102,14 @@ async function CollectionContent({ params }: Props) {
   const collection: any = cms ?? fallbackCollection(slug);
   if (!collection) notFound();
 
-  // Questions from Sanity ("7 · FAQ"); built-in questions until some are saved there
+  // "7 · Why Choose" of this collection; the shared list (Explore Collections Page) and then
+  // the built-in cards are used while it is empty
+  const ownWhyHeading = (collection.whyChooseHeading ?? "").trim();
+  const ownWhyItems = (collection.whyChooseItems ?? []).filter(
+    (i: { title?: string }) => i?.title?.trim(),
+  );
+
+  // Questions from Sanity ("8 · FAQ"); built-in questions until some are saved there
   const ownFaqs = (collection.faqs ?? []).filter(
     (f: { question?: string; answer?: string }) =>
       f?.question?.trim() && f?.answer?.trim(),
@@ -212,8 +219,9 @@ async function CollectionContent({ params }: Props) {
       />
 
       <WhyChooseSection
-        heading={shared?.whyChooseHeading}
-        items={shared?.whyChooseItems}
+        heading={ownWhyHeading || shared?.whyChooseHeading}
+        headingGold={ownWhyHeading ? collection.whyChooseHeadingGold : null}
+        items={ownWhyItems.length > 0 ? ownWhyItems : shared?.whyChooseItems}
       />
 
       <FaqAccordion heading={collection.faqHeading} items={faqs} />
