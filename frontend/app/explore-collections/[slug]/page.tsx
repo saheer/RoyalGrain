@@ -9,12 +9,10 @@ import CollectionStyles from "@/components/collection/CollectionStyles";
 import CollectionCraft from "@/components/collection/CollectionCraft";
 import CollectionCtaBanner from "@/components/collection/CollectionCtaBanner";
 import { defaultCollectionFaqs } from "@/lib/collectionFaq";
-import WhyChooseSection from "@/components/collection/WhyChooseSection";
 import FaqAccordion from "@/components/collection/FaqAccordion";
 import {
   getCollection,
   getCollectionSlugs,
-  getExploreCollectionsPage,
 } from "@/sanity/lib/getCollections";
 import { buildMetadata } from "@/sanity/lib/seo";
 import { FALLBACK_COLLECTIONS, fallbackCollection } from "@/lib/collections";
@@ -93,23 +91,13 @@ function CollectionPageSkeleton() {
 
 async function CollectionContent({ params }: Props) {
   const { slug } = await params;
-  const [cms, shared] = await Promise.all([
-    getCollection(slug),
-    getExploreCollectionsPage(), // the "Why Choose" block is shared by every collection
-  ]);
+  const cms = await getCollection(slug);
   // Built-in cards (shown before anything is published in Sanity) must not lead to a 404
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const collection: any = cms ?? fallbackCollection(slug);
   if (!collection) notFound();
 
-  // "7 · Why Choose" of this collection; the shared list (Explore Collections Page) and then
-  // the built-in cards are used while it is empty
-  const ownWhyHeading = (collection.whyChooseHeading ?? "").trim();
-  const ownWhyItems = (collection.whyChooseItems ?? []).filter(
-    (i: { title?: string }) => i?.title?.trim(),
-  );
-
-  // Questions from Sanity ("8 · FAQ"); built-in questions until some are saved there
+  // Questions from Sanity ("7 · FAQ"); built-in questions until some are saved there
   const ownFaqs = (collection.faqs ?? []).filter(
     (f: { question?: string; answer?: string }) =>
       f?.question?.trim() && f?.answer?.trim(),
@@ -216,12 +204,6 @@ async function CollectionContent({ params }: Props) {
               ? collection.hotspot
               : null
         }
-      />
-
-      <WhyChooseSection
-        heading={ownWhyHeading || shared?.whyChooseHeading}
-        headingGold={ownWhyHeading ? collection.whyChooseHeadingGold : null}
-        items={ownWhyItems.length > 0 ? ownWhyItems : shared?.whyChooseItems}
       />
 
       <FaqAccordion heading={collection.faqHeading} items={faqs} />

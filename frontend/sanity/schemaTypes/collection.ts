@@ -116,9 +116,8 @@ export default defineType({
     {name: 'styles', title: '4 · Style cards'},
     {name: 'craft', title: '5 · Experience section'},
     {name: 'cta', title: '6 · Call to action'},
-    {name: 'whyChoose', title: '7 · Why Choose'},
-    {name: 'faq', title: '8 · FAQ'},
-    {name: 'seo', title: '9 · SEO'},
+    {name: 'faq', title: '7 · FAQ'},
+    {name: 'seo', title: '8 · SEO'},
     // Old sections that no longer appear on the page. Their fields are hidden below (the saved
     // data is kept), so these tabs never show in Studio.
     {name: 'keyFeatures', title: 'Old · Key Features'},
@@ -568,79 +567,7 @@ export default defineType({
       'cta',
       'Fills the right half of the card. Empty: a photo of this collection is used.',
     ),
-    // ---------- 7 · Why Choose ----------
-    defineField({
-      name: 'whyChooseHeading',
-      title: 'Heading',
-      type: 'string',
-      group: 'whyChoose',
-      initialValue: 'Why Choose',
-      description:
-        'White part of the heading. Leave the whole section empty to use the shared content from Explore Collections Page.',
-    }),
-    defineField({
-      name: 'whyChooseHeadingGold',
-      title: 'Heading: gold part',
-      type: 'string',
-      group: 'whyChoose',
-      initialValue: 'Royal Grain',
-      description: 'Shown in gold after the heading.',
-    }),
-    defineField({
-      name: 'whyChooseItems',
-      title: 'Cards',
-      type: 'array',
-      group: 'whyChoose',
-      description:
-        'Dark cards, 3 per row. Add, edit and drag to reorder. Without an icon the section shows its built-in gold line icons.',
-      initialValue: [
-        {
-          _type: 'strength',
-          title: '100% Pure Teakwood',
-          description:
-            'Authentic, premium solid teakwood selected for lasting strength and natural beauty.',
-        },
-        {
-          _type: 'strength',
-          title: 'Master Craftsmanship',
-          description:
-            'Rooted in traditional craft, refined with modern precision by skilled artisans.',
-        },
-        {
-          _type: 'strength',
-          title: 'Bespoke Interiors',
-          description:
-            'Custom-built furniture and interiors, thoughtfully tailored to your space.',
-        },
-      ],
-      of: [
-        defineArrayMember({
-          name: 'strength',
-          type: 'object',
-          fields: [
-            titleField,
-            descField(3),
-            imageWithAlt(
-              'iconImage',
-              'Icon / image (optional)',
-              undefined,
-              'Upload your own icon (PNG, SVG or photo). Empty: the built-in gold icon for this card is used.',
-            ),
-            defineField({
-              ...iconField,
-              name: 'icon',
-              title: 'Icon (SVG, older cards)',
-              description:
-                'Older way of adding an icon. The uploaded Icon / image above is used first.',
-            } as any),
-          ],
-          preview: {
-            select: {title: 'title', subtitle: 'description', media: 'iconImage'},
-          },
-        }),
-      ],
-    }),
-    // ---------- 8 · FAQ ----------
+    // ---------- 7 · FAQ ----------
     defineField({
       name: 'faqHeading',
       title: 'Section heading',

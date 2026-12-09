@@ -286,6 +286,10 @@ export const aboutQuery = groq`
     journeyHeading,
     journey[]{_key, icon, year, title, description},
 
+    whyChooseHeading,
+    whyChooseHeadingGold,
+    whyChooseItems[]{_key, title, description, "icon": icon.asset->url},
+
     craftHeading,
     craftSubtitle,
     craftCards[]{_key, icon, title, description},
@@ -421,9 +425,6 @@ export const collectionBySlugQuery = groq`
     "whyImage": whyImage.asset->url,
     "whyImageAlt": whyImage.alt,
 
-    whyChooseHeading,
-    whyChooseHeadingGold,
-    whyChooseItems[]{_key, title, description, "iconImage": iconImage.asset->url, "icon": coalesce(icon.asset->url, icon)},
     ctaEyebrow,
     ctaHeading,
     ctaHeadingGold,

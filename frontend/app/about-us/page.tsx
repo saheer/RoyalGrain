@@ -4,6 +4,7 @@ import FadeInWhenVisible from "@/components/FadeInWhenVisible";
 import AboutHero from "@/components/AboutHero";
 import AboutPeopleSection from "@/components/AboutPeopleSection";
 import JourneySection from "@/components/JourneySection";
+import WhyChooseSection from "@/components/collection/WhyChooseSection";
 import AboutCraftSection from "@/components/AboutCraftSection";
 import StatsSection from "@/components/StatsSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -74,6 +75,14 @@ export default async function AboutUsPage() {
           <JourneySection
             heading={about.journeyHeading}
             items={about.journey}
+          />
+        </FadeInWhenVisible>
+
+        <FadeInWhenVisible>
+          <WhyChooseSection
+            heading={about.whyChooseHeading}
+            headingGold={about.whyChooseHeadingGold}
+            items={about.whyChooseItems}
           />
         </FadeInWhenVisible>
 

@@ -23,6 +23,7 @@ export default defineType({
     {name: 'stats', title: 'Key Statistics'},
     {name: 'people', title: 'Our People'},
     {name: 'journey', title: 'Our Journey'},
+    {name: 'whyChoose', title: 'Why Choose'},
     {name: 'craft', title: 'Our Craft'},
     {name: 'testimonials', title: 'Client Speak'},
     {name: 'seo', title: 'SEO'},
@@ -204,6 +205,72 @@ export default defineType({
           description:
             'A trusted travel partner for holidays across Kerala and beyond.',
         },
+      ],
+    }),
+
+    // ---------- Why Choose Royal Grain (dark cards between Core Values and Our Craft) ----------
+    defineField({
+      name: 'whyChooseHeading',
+      title: 'Heading',
+      type: 'string',
+      group: 'whyChoose',
+      initialValue: 'Why Choose',
+      description: 'White part of the heading.',
+    }),
+    defineField({
+      name: 'whyChooseHeadingGold',
+      title: 'Heading: gold part',
+      type: 'string',
+      group: 'whyChoose',
+      initialValue: 'Royal Grain',
+      description: 'Shown in gold after the heading.',
+    }),
+    defineField({
+      name: 'whyChooseItems',
+      title: 'Cards',
+      type: 'array',
+      group: 'whyChoose',
+      description:
+        'Dark cards, 3 per row. Add, edit and drag to reorder. Without an icon the section shows its built-in gold line icons (logs, craftsman, house).',
+      initialValue: [
+        {
+          _type: 'strength',
+          title: '100% Pure Teakwood',
+          description:
+            'Authentic, premium solid teakwood selected for lasting strength and natural beauty.',
+        },
+        {
+          _type: 'strength',
+          title: 'Master Craftsmanship',
+          description:
+            'Rooted in traditional craft, refined with modern precision by skilled artisans.',
+        },
+        {
+          _type: 'strength',
+          title: 'Bespoke Interiors',
+          description:
+            'Custom-built furniture and interiors, thoughtfully tailored to your space.',
+        },
+      ],
+      of: [
+        defineArrayMember({
+          name: 'strength',
+          type: 'object',
+          fields: [
+            defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required()}),
+            defineField({name: 'description', title: 'Description', type: 'text', rows: 3}),
+            defineField({
+              name: 'icon',
+              title: 'Icon / image (optional)',
+              type: 'image',
+              options: {hotspot: true},
+              description:
+                'Upload your own icon (PNG, SVG or photo). Empty: the built-in gold icon for this card is used.',
+              fields: [defineField({name: 'alt', title: 'Alt text', type: 'string'})],
+            }),
+          ],
+          preview: {select: {title: 'title', subtitle: 'description', media: 'icon'}},
+        }),
       ],
     }),
 
