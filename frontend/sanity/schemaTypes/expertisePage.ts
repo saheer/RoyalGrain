@@ -75,6 +75,17 @@ export default defineType({
       options: {list: ICONS, layout: 'dropdown'},
     }),
 
+    defineField({
+      name: 'menuImage',
+      title: 'Header dropdown image',
+      type: 'image',
+      group: 'banner',
+      options: {hotspot: true},
+      description:
+        'Photo of this page in the "Our Expertise" dropdown in the header (landscape, about 4:3). Empty: the banner image is used.',
+      fields: [defineField({name: 'alt', title: 'Alt text', type: 'string'})],
+    }),
+
     // ---------- Banner ----------
     defineField({
       name: 'bannerEyebrow',

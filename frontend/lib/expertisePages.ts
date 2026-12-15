@@ -297,9 +297,16 @@ export type ExpertiseListItem = {
   label: string;
   description: string;
   icon: string;
+  /** banner photo from Sanity (used by the header dropdown) */
+  image?: string | null;
+  imageAlt?: string | null;
+  hotspot?: { x: number; y: number } | null;
 };
 
 type ExpertiseListDoc = {
+  image?: string | null;
+  imageAlt?: string | null;
+  hotspot?: { x: number; y: number } | null;
   slug?: string | null;
   menuName?: string | null;
   title?: string | null;
@@ -324,6 +331,9 @@ export function buildExpertiseIndex(
       label: d?.menuName?.trim() || p.label,
       description: d?.bannerCopy?.trim() || p.bannerCopy,
       icon: isExpertiseIcon(d?.menuIcon) ? d!.menuIcon! : p.menuIcon,
+      image: d?.image ?? null,
+      imageAlt: d?.imageAlt ?? null,
+      hotspot: d?.hotspot ?? null,
     };
   });
 
@@ -337,6 +347,9 @@ export function buildExpertiseIndex(
       label,
       description: d.bannerCopy?.trim() ?? "",
       icon: isExpertiseIcon(d.menuIcon) ? d.menuIcon : "leaf",
+      image: d.image ?? null,
+      imageAlt: d.imageAlt ?? null,
+      hotspot: d.hotspot ?? null,
     });
   }
   return list;

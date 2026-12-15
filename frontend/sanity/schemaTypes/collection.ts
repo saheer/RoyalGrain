@@ -153,6 +153,12 @@ export default defineType({
       options: {source: 'title', maxLength: 96},
       validation: (r) => r.required(),
     }),
+    imageWithAlt(
+      'menuImage',
+      'Header dropdown image',
+      'card',
+      'Photo of this collection in the "Explore Collections" dropdown in the header (landscape, about 4:3). Empty: the card photo below is used.',
+    ),
     defineField({
       name: 'cardIcon',
       title: 'Card icon',

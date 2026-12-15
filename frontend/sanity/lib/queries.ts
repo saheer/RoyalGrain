@@ -385,7 +385,12 @@ const COLLECTION_ORDER = `order(coalesce(order, 999) asc, title asc)`
 
 // /explore-collections listing
 export const collectionsListQuery = groq`
-  *[_type == "holiday" && defined(slug.current)] | ${COLLECTION_ORDER}{${COLLECTION_CARD}}
+  *[_type == "holiday" && defined(slug.current)] | ${COLLECTION_ORDER}{
+    ${COLLECTION_CARD},
+    "menuImage": menuImage.asset->url,
+    "menuImageAlt": menuImage.alt,
+    "menuHotspot": menuImage.hotspot{x, y}
+  }
 `
 
 // Header dropdown + "other solutions": only what a small card needs
@@ -515,6 +520,9 @@ export const expertisePagesListQuery = groq`
     menuName,
     title,
     bannerCopy,
-    menuIcon
+    menuIcon,
+    "image": coalesce(menuImage.asset->url, bannerImage.asset->url),
+    "imageAlt": select(defined(menuImage.asset) => menuImage.alt, bannerImage.alt),
+    "hotspot": select(defined(menuImage.asset) => menuImage.hotspot{x, y}, bannerImage.hotspot{x, y})
   }
 `

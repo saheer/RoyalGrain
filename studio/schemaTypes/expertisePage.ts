@@ -75,6 +75,17 @@ export default defineType({
       options: {list: ICONS, layout: 'dropdown'},
     }),
 
+    defineField({
+      name: 'menuImage',
+      title: 'Header dropdown image',
+      type: 'image',
+      group: 'banner',
+      options: {hotspot: true},
+      description:
+        'Photo of this page in the "Our Expertise" dropdown in the header (landscape, about 4:3). Empty: the banner image is used.',
+      fields: [defineField({name: 'alt', title: 'Alt text', type: 'string'})],
+    }),
+
     // ---------- Banner ----------
     defineField({
       name: 'bannerEyebrow',
@@ -202,18 +213,61 @@ export default defineType({
         'Older plain-text list, kept so existing content still shows (icons are picked automatically). Add “List cards” above to choose icons; once they are filled in these are ignored.',
       hidden: ({value}) => !Array.isArray(value) || value.length === 0,
     }),
+    // ---------- Dark "Craft & Finish Focus" banner ----------
     defineField({
       name: 'focusHeading',
-      title: '“Craft & Finish” heading',
+      title: 'CTA banner: title',
       type: 'string',
       group: 'content',
+      description: 'The dark banner near the bottom of the page. Default: Craft & Finish Focus',
     }),
     defineField({
       name: 'focusText',
-      title: '“Craft & Finish” text',
+      title: 'CTA banner: description',
       type: 'text',
       rows: 3,
       group: 'content',
+    }),
+    defineField({
+      name: 'focusCtaLabel',
+      title: 'CTA banner: button text',
+      type: 'string',
+      group: 'content',
+      initialValue: 'Plan a Custom Piece',
+      description: 'If empty, the banner button text above is used.',
+    }),
+    defineField({
+      name: 'focusCtaLink',
+      title: 'CTA banner: button link',
+      type: 'string',
+      group: 'content',
+      initialValue: '/contact-us',
+      description: 'A page of the site such as /contact-us, or a full https:// address. If empty, the banner button link above is used.',
+      validation: (r) =>
+        r.custom((v) =>
+          !v || /^\/(?!\/)/.test(v) || /^https:\/\//.test(v)
+            ? true
+            : 'Start with / (a page of this site) or https://',
+        ),
+    }),
+
+    // ---------- "More from Our Expertise" ----------
+    defineField({
+      name: 'relatedHeading',
+      title: 'More from Our Expertise: heading',
+      type: 'string',
+      group: 'content',
+      initialValue: 'More from Our Expertise',
+    }),
+    defineField({
+      name: 'relatedPages',
+      title: 'More from Our Expertise: pages to feature',
+      type: 'array',
+      group: 'content',
+      description:
+        'Optional. Pick which expertise pages to show (drag to reorder). Leave empty to show all the other expertise pages automatically. Each card links to its own /our-expertise/<slug> page.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'expertisePage'}]})],
+      validation: (r) => r.unique().max(8),
     }),
 
     defineField({name: 'seo', title: 'SEO', type: 'seoFields', group: 'seo'}),

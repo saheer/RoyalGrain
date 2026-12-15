@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import CollectionsMenuPanel, { cleanMenuItems, type MenuItem } from "@/components/CollectionsMenuPanel";
+import { FALLBACK_COLLECTIONS } from "@/lib/collections";
+import { EXPERTISE_PAGES } from "@/lib/expertisePages";
 
 const NAV = [
   { label: "About Us", href: "/about-us" },
@@ -27,6 +30,60 @@ const HIDE_AT = 80;
 
 type Variant = "top" | "sticky";
 
+type MenuKey = "collections" | "expertise";
+
+// Nav items that open the full-width dropdown slider
+const MENUS: Record<string, { key: MenuKey; title: string; href: string }> = {
+  "Explore Collections": { key: "collections", title: "Explore Collections", href: "/explore-collections" },
+  "Our Expertise": { key: "expertise", title: "Our Expertise", href: "/our-expertise" },
+};
+const MENU_KEYS: MenuKey[] = ["collections", "expertise"];
+const MENU_API: Record<MenuKey, string> = {
+  collections: "/api/collections-menu",
+  expertise: "/api/expertise-menu",
+};
+
+// Shown until the lists load (and whenever Sanity has nothing)
+const FALLBACK_MENUS: Record<MenuKey, MenuItem[]> = {
+  collections: FALLBACK_COLLECTIONS.map((c) => ({
+    id: c._id,
+    title: c.title,
+    href: `/explore-collections/${c.slug}`,
+    image: c.image,
+    imageAlt: c.imageAlt,
+    hotspot: c.hotspot,
+  })),
+  expertise: EXPERTISE_PAGES.map((p) => ({
+    id: p.slug,
+    title: p.label,
+    href: `/our-expertise/${p.slug}`,
+    icon: p.menuIcon,
+  })),
+};
+
+type MenuControl = {
+  open: boolean;
+  panelId: string;
+  onEnter: () => void;
+  onLeave: () => void;
+  onToggle: () => void;
+};
+
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
 const linkCls =
   "flex items-center gap-1.5 whitespace-nowrap transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
 
@@ -36,10 +93,12 @@ function NavGroup({
   items,
   variant,
   side,
+  menus,
 }: {
   items: typeof NAV;
   variant: Variant;
   side: "left" | "right";
+  menus: Record<MenuKey, MenuControl>;
 }) {
   const top = variant === "top";
   return (
@@ -51,16 +110,49 @@ function NavGroup({
         top ? "h-14 gap-5 xl:gap-8" : "gap-6 xl:gap-10",
       ].join(" ")}
     >
-      {items.map((item, i) => (
+      {items.map((item, i) => {
+        const m = MENUS[item.label] ? menus[MENUS[item.label].key] : null;
+        return (
         <span key={item.label} className="contents">
           {top && i > 0 && (
             <span aria-hidden className="h-4 w-px shrink-0 bg-brand-gold/50" />
           )}
-          <Link href={item.href} className={linkCls}>
-            {item.label}
-          </Link>
+          {m ? (
+            <span
+              className="relative flex items-center gap-1"
+              onMouseEnter={m.onEnter}
+              onMouseLeave={m.onLeave}
+            >
+              {/* invisible hover bridge from the trigger down to the dropdown panel, so a slow
+                  pointer never leaves the hover area on its way to the cards */}
+              {m.open && (
+                <span
+                  aria-hidden
+                  className="absolute -inset-x-6 top-full hidden h-16 lg:block"
+                />
+              )}
+              <Link href={item.href} className={linkCls} onFocus={m.onEnter}>
+                {item.label}
+              </Link>
+              <button
+                type="button"
+                onClick={m.onToggle}
+                aria-expanded={m.open}
+                aria-controls={m.panelId}
+                aria-label={`Show ${item.label} menu`}
+                className="rounded p-1 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              >
+                <Chevron open={m.open} />
+              </button>
+            </span>
+          ) : (
+            <Link href={item.href} className={linkCls}>
+              {item.label}
+            </Link>
+          )}
         </span>
-      ))}
+        );
+      })}
     </nav>
   );
 }
@@ -70,12 +162,71 @@ type BarProps = {
   open: boolean; // mobile menu
   onToggle: () => void;
   onNavigate: () => void;
+  active: boolean; // this layer is the visible one
+  menuItems: Record<MenuKey, MenuItem[]>;
+  onIntent: (key: MenuKey) => void; // first hover / focus: load that list
 };
 
 // One bar (logo + nav + mobile menu), rendered once per layer
-function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
+function HeaderBar({
+  variant,
+  open,
+  onToggle,
+  onNavigate,
+  active,
+  menuItems,
+  onIntent,
+}: BarProps) {
   const sticky = variant === "sticky";
   const menuId = `mobile-menu-${variant}`;
+
+  // Desktop dropdowns: open on hover / focus, close shortly after the pointer leaves both the
+  // trigger AND the panel (the delay + the invisible bridge under the trigger keep it open while
+  // the pointer travels down to the cards). Only one dropdown is open at a time.
+  const [openKey, setOpenKey] = useState<MenuKey | null>(null);
+  const [mobileKey, setMobileKey] = useState<MenuKey | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const openMenu = useCallback(
+    (key: MenuKey) => {
+      window.clearTimeout(timer.current);
+      onIntent(key);
+      setOpenKey(key);
+    },
+    [onIntent],
+  );
+  const closeSoon = useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpenKey(null), 250);
+  }, []);
+  const closeNow = useCallback(() => {
+    window.clearTimeout(timer.current);
+    setOpenKey(null);
+  }, []);
+
+  useEffect(() => {
+    if (!active) closeNow();
+  }, [active, closeNow]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!openKey) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeNow();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openKey, closeNow]);
+
+  const menus = Object.fromEntries(
+    MENU_KEYS.map((key) => [
+      key,
+      {
+        open: openKey === key,
+        panelId: `${key}-menu-${variant}`,
+        onEnter: () => openMenu(key),
+        onLeave: closeSoon,
+        onToggle: () => (openKey === key ? closeNow() : openMenu(key)),
+      } satisfies MenuControl,
+    ]),
+  ) as Record<MenuKey, MenuControl>;
 
   return (
     <>
@@ -88,7 +239,7 @@ function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
           sticky ? "lg:h-[82px]" : "lg:h-[82px]",
         ].join(" ")}
       >
-        <NavGroup items={LEFT_NAV} variant={variant} side="left" />
+        <NavGroup items={LEFT_NAV} variant={variant} side="left" menus={menus} />
 
         {/* Logo cell: its width reserves the space in the middle of the bar. */}
         <div
@@ -100,7 +251,7 @@ function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
           <Link
             href="/"
             aria-label="Royal Grain – Home"
-            className="block shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current lg:absolute lg:left-0 lg:top-[5px]"
+            className="block shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current lg:absolute lg:left-0 lg:top-[5px] lg:z-10"
           >
             {/* Eager (not `priority`): no <link rel="preload">, so the hidden sticky logo
                 isn't preloaded on every page. */}
@@ -122,7 +273,7 @@ function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
           </Link>
         </div>
 
-        <NavGroup items={RIGHT_NAV} variant={variant} side="right" />
+        <NavGroup items={RIGHT_NAV} variant={variant} side="right" menus={menus} />
 
         <button
           type="button"
@@ -150,6 +301,36 @@ function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
         </button>
       </div>
 
+      {/* Desktop dropdowns: full width, directly under the bar. z-0 keeps them below the logo
+          (z-10), whose bottom edge hangs a few px under the bar. */}
+      {MENU_KEYS.map((key) => {
+        const meta = Object.values(MENUS).find((m) => m.key === key)!;
+        const isOpen = openKey === key;
+        return (
+          <div
+            key={key}
+            id={menus[key].panelId}
+            inert={!isOpen}
+            onMouseEnter={() => openMenu(key)}
+            onMouseLeave={closeSoon}
+            className={[
+              "absolute inset-x-0 top-full z-0 hidden border-t border-[#EBD3AE] bg-[#FEF8F0] shadow-[0_24px_40px_-24px_rgba(47,18,0,0.45)] lg:block",
+              "transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none",
+              isOpen
+                ? "visible translate-y-0 opacity-100"
+                : "invisible -translate-y-1 opacity-0",
+            ].join(" ")}
+          >
+            <CollectionsMenuPanel
+              title={meta.title}
+              viewAllHref={meta.href}
+              items={menuItems[key]}
+              onNavigate={closeNow}
+            />
+          </div>
+        );
+      })}
+
       {/* Mobile menu panel */}
       {open && (
         <nav
@@ -161,16 +342,62 @@ function HeaderBar({ variant, open, onToggle, onNavigate }: BarProps) {
               : "bg-[#2F1200]/95 text-[#f2e9dd]"
           }`}
         >
-          {NAV.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={onNavigate}
-              className="transition-opacity hover:opacity-70"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            const meta = MENUS[item.label];
+            if (!meta) {
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className="transition-opacity hover:opacity-70"
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+            const expanded = mobileKey === meta.key;
+            return (
+              <div key={item.label}>
+                <div className="flex items-center justify-between gap-3">
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    className="transition-opacity hover:opacity-70"
+                  >
+                    {item.label}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onIntent(meta.key);
+                      setMobileKey(expanded ? null : meta.key);
+                    }}
+                    aria-expanded={expanded}
+                    aria-label={`Show ${item.label} menu`}
+                    className="-m-2 p-2"
+                  >
+                    <Chevron open={expanded} />
+                  </button>
+                </div>
+                {expanded && (
+                  <ul className="mt-3 flex flex-col gap-3 border-l border-[#D68921]/50 pl-4 text-base">
+                    {cleanMenuItems(menuItems[meta.key]).map((c, i) => (
+                      <li key={`${c.href}-${i}`}>
+                        <Link
+                          href={c.href}
+                          onClick={onNavigate}
+                          className="block break-words transition-opacity hover:opacity-70"
+                        >
+                          {c.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </nav>
       )}
     </>
@@ -181,6 +408,24 @@ export default function HeaderClient() {
   const [open, setOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
   const stuckRef = useRef(false);
+
+  // Lists for the dropdowns: the built-in items at first, replaced by the Sanity lists the
+  // first time a menu is used (one request per menu, shared by both header layers).
+  const [menuItems, setMenuItems] = useState<Record<MenuKey, MenuItem[]>>(FALLBACK_MENUS);
+  const loadedRef = useRef<Record<MenuKey, boolean>>({ collections: false, expertise: false });
+  const loadMenu = useCallback((key: MenuKey) => {
+    if (loadedRef.current[key]) return;
+    loadedRef.current[key] = true;
+    fetch(MENU_API[key])
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((list: MenuItem[]) => {
+        const clean = cleanMenuItems(Array.isArray(list) ? list : []);
+        if (clean.length > 0) setMenuItems((prev) => ({ ...prev, [key]: clean }));
+      })
+      .catch(() => {
+        loadedRef.current[key] = false; // try again on the next hover
+      });
+  }, []);
 
   // Sticky bar: appears after SHOW_AT, hides at HIDE_AT
   useEffect(() => {
@@ -212,7 +457,7 @@ export default function HeaderClient() {
   const toggle = () => setOpen((v) => !v);
   const close = () => setOpen(false);
 
-  const shared = { onToggle: toggle, onNavigate: close };
+  const shared = { onToggle: toggle, onNavigate: close, menuItems, onIntent: loadMenu };
 
   return (
     <>
@@ -222,7 +467,7 @@ export default function HeaderClient() {
         inert={stuck}
         className="absolute inset-x-0 top-0 z-40 bg-transparent text-[#f2e9dd]"
       >
-        <HeaderBar variant="top" open={open && !stuck} {...shared} />
+        <HeaderBar variant="top" open={open && !stuck} active={!stuck} {...shared} />
       </header>
 
       {/* Layer 2: sticky white bar + blue logo (hidden = slid up, transparent, no shadow) */}
@@ -238,7 +483,7 @@ export default function HeaderClient() {
             : "invisible -translate-y-full border-transparent opacity-0 shadow-none",
         ].join(" ")}
       >
-        <HeaderBar variant="sticky" open={open && stuck} {...shared} />
+        <HeaderBar variant="sticky" open={open && stuck} active={stuck} {...shared} />
       </header>
     </>
   );

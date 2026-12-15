@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { getFooter } from "@/sanity/lib/getFooter";
 import { resolveExpertiseHref } from "@/lib/expertisePages";
 import { getExpertiseIndex } from "@/sanity/lib/getExpertisePage";
+import { getCollectionsList } from "@/sanity/lib/getCollections";
+import { FALLBACK_COLLECTIONS } from "@/lib/collections";
 
 type LinkItem = { label?: string | null; url?: string | null };
 type SocialItem = LinkItem & { platform?: string | null };
@@ -55,12 +57,34 @@ const DEFAULTS = {
   ] as Item[],
 };
 
-// Small text badge shown in the white square of the social button (like the "f" of Facebook)
-const BADGE: Record<string, string> = {
-  x: "X",
-  facebook: "f",
-  instagram: "ig",
-  youtube: "yt",
+// Round social badges: crisp white glyph on the platform colour, ringed in gold.
+const SOCIAL_ICONS: Record<string, { bg: string; glow: string; icon: ReactNode }> = {
+  facebook: {
+    bg: "bg-[#1877F2]",
+    glow: "hover:shadow-[0_8px_20px_-6px_rgba(24,119,242,0.8)]",
+    icon: <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21z" />,
+  },
+  instagram: {
+    bg: "bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)]",
+    glow: "hover:shadow-[0_8px_20px_-6px_rgba(214,36,159,0.8)]",
+    icon: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="4.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="3.7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="16.9" cy="7.1" r="1.1" />
+      </>
+    ),
+  },
+  youtube: {
+    bg: "bg-[#FF0000]",
+    glow: "hover:shadow-[0_8px_20px_-6px_rgba(255,0,0,0.75)]",
+    icon: <path d="M21 8.2a2.4 2.4 0 0 0-1.7-1.7C17.8 6.1 12 6.1 12 6.1s-5.8 0-7.3.4A2.4 2.4 0 0 0 3 8.2C2.6 9.7 2.6 12 2.6 12s0 2.3.4 3.8a2.4 2.4 0 0 0 1.7 1.7c1.5.4 7.3.4 7.3.4s5.8 0 7.3-.4a2.4 2.4 0 0 0 1.7-1.7c.4-1.5.4-3.8.4-3.8s0-2.3-.4-3.8zM10.2 14.6V9.4l4.6 2.6z" />,
+  },
+  x: {
+    bg: "bg-[#14110f]",
+    glow: "hover:shadow-[0_8px_20px_-6px_rgba(255,255,255,0.35)]",
+    icon: <path d="M17.6 4h2.9l-6.3 7.2L21.6 20h-5.8l-4.5-5.9L6.1 20H3.2l6.8-7.7L2.8 4h5.9l4.1 5.4zm-1 14.3h1.6L7.9 5.6H6.2z" />,
+  },
 };
 
 // Drops half-filled items; uses the default list when nothing usable is left
@@ -109,7 +133,7 @@ function FooterLink({
 }
 
 const linkCls =
-  "text-[16px] leading-6 text-[#f2e9dd] transition-colors hover:text-[#D68921] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]";
+  "inline-block break-words text-[16px] leading-6 text-[#f2e9dd] transition duration-200 hover:translate-x-0.5 hover:text-[#D68921] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]";
 const headingCls =
   "text-sm font-semibold uppercase tracking-[0.2em] text-[#D68921]";
 
@@ -132,13 +156,30 @@ export default async function Footer() {
   const expertiseLinks = items<LinkItem>(data.holidayLinks, defaultExpertise);
   const legalLinks = items<LinkItem>(data.legalLinks, DEFAULTS.legal);
 
+  // Every collection from Sanity (the built-in ones until some are published)
+  const collectionList = await getCollectionsList().catch(() => null);
+  const collectionLinks: Item[] = (
+    collectionList?.length ? collectionList : FALLBACK_COLLECTIONS
+  )
+    .filter((c: { slug?: string; title?: string }) => c?.slug && c?.title)
+    .map((c: { slug: string; title: string }) => ({
+      label: c.title,
+      url: `/explore-collections/${c.slug}`,
+    }));
+
   return (
-    <footer className="mt-auto bg-[#301200] text-[#f2e9dd]">
+    <footer className="relative mt-auto bg-[#301200] text-[#f2e9dd]">
+      {/* fine gold rule along the top edge */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D68921] to-transparent"
+      />
       <div className="mx-auto max-w-[1338px] px-6 pb-10 pt-14 lg:px-12">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
-          {/* Brand: logo | divider | description + social */}
-          <div className="flex flex-col gap-6 sm:col-span-2 sm:flex-row sm:items-start sm:gap-8 lg:col-span-1">
-            <Link href="/" aria-label="Royal Grain – Home" className="shrink-0">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10">
+          {/* Brand: logo, then description, then round social icons; a thin gold line
+              separates this column from the link columns on desktop */}
+          <div className="flex min-w-0 flex-col sm:col-span-2 lg:col-span-1 lg:border-r lg:border-[#D68921]/30 lg:pr-10">
+            <Link href="/" aria-label="Royal Grain – Home" className="w-fit shrink-0">
               <Image
                 src={data.logo || "/RoyalGrain_logo_1.webp"}
                 alt={data.logoAlt || "Royal Grain"}
@@ -148,33 +189,39 @@ export default async function Footer() {
               />
             </Link>
 
-            {/* thin gold divider between the logo and the text (desktop only) */}
-            <span
-              aria-hidden
-              className="hidden w-px self-stretch bg-[#D68921]/30 sm:block"
-            />
-
-            <div className="min-w-0">
+            <div className="mt-7 min-w-0">
               <p className="max-w-[340px] text-[15px] leading-[1.6] text-[#f2e9dd]/90">
                 {data.description || DEFAULTS.description}
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                {social.map((s) => (
-                  <FooterLink
-                    key={`${s.platform}-${s.url}`}
-                    href={s.url}
-                    className="inline-flex h-[38px] items-center gap-2.5 rounded-full border border-[#D68921]/40 pl-[1.05rem] pr-5 text-[15px] font-medium text-[#D68921] transition-colors hover:border-[#D68921] hover:bg-[#D68921]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921]"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-[#F9DFBC] px-1 text-[11px] font-extrabold leading-none text-[#301200]"
+              <div className="mt-7 flex flex-wrap gap-3.5">
+                {social.map((s) => {
+                  const brand = SOCIAL_ICONS[(s.platform ?? "").toLowerCase()];
+                  return (
+                    <FooterLink
+                      key={`${s.platform}-${s.url}`}
+                      href={s.url}
+                      className={`group/social relative flex h-11 w-11 items-center justify-center rounded-full text-white ring-1 ring-[#D68921]/70 ring-offset-2 ring-offset-[#301200] transition duration-300 hover:-translate-y-0.5 hover:ring-[#E3A035] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D68921] motion-reduce:transition-none ${
+                        brand ? `${brand.bg} ${brand.glow}` : "bg-[#D68921] text-[#301200]"
+                      }`}
                     >
-                      {BADGE[s.platform ?? ""] ?? s.label.charAt(0)}
-                    </span>
-                    {s.label}
-                  </FooterLink>
-                ))}
+                      <span className="sr-only">{s.label}</span>
+                      {brand ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="h-[22px] w-[22px] fill-current"
+                          aria-hidden
+                        >
+                          {brand.icon}
+                        </svg>
+                      ) : (
+                        <span aria-hidden className="text-sm font-bold">
+                          {s.label.charAt(0)}
+                        </span>
+                      )}
+                    </FooterLink>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -207,6 +254,22 @@ export default async function Footer() {
                     href={resolveExpertiseHref(l.label, l.url)}
                     className={linkCls}
                   >
+                    {l.label}
+                  </FooterLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Our Collections */}
+          <nav aria-labelledby="footer-collections-heading">
+            <h2 id="footer-collections-heading" className={headingCls}>
+              Our Collections
+            </h2>
+            <ul className="mt-[1.65rem] space-y-3">
+              {collectionLinks.map((l) => (
+                <li key={l.url}>
+                  <FooterLink href={l.url} className={linkCls}>
                     {l.label}
                   </FooterLink>
                 </li>
