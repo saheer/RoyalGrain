@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getFooter } from "@/sanity/lib/getFooter";
+import { getFooterContent } from "@/sanity/lib/getFooter";
 import { resolveExpertiseHref } from "@/lib/expertisePages";
-import { getExpertiseIndex } from "@/sanity/lib/getExpertisePage";
-import { getCollectionsList } from "@/sanity/lib/getCollections";
 import { FALLBACK_COLLECTIONS } from "@/lib/collections";
 
 type LinkItem = { label?: string | null; url?: string | null };
@@ -139,16 +137,17 @@ const headingCls =
 
 export default async function Footer() {
   // If Sanity is unreachable or the document is empty, the footer still renders with the defaults
-  const data = (await getFooter().catch(() => null)) ?? {};
+  // One cached read for the whole footer (see getFooterContent); null -> built-in defaults
+  const content = await getFooterContent().catch(() => null);
+  const data = content?.footer ?? {};
 
   const social = items<SocialItem>(data.socialLinks, DEFAULTS.social);
   // Sanity field names stay indexTitle/indexLinks and holidaysTitle/holidayLinks (no data migration needed)
   const quickLinks = items<LinkItem>(data.indexLinks, DEFAULTS.quickLinks);
   // Until the Footer document has its own Expertise links, list every expertise page
   // (the original five plus any added in Sanity, under their current names)
-  const expertisePages = await getExpertiseIndex().catch(() => null);
-  const defaultExpertise: Item[] = expertisePages
-    ? expertisePages.map((p) => ({
+  const defaultExpertise: Item[] = content?.expertise?.length
+    ? content.expertise.map((p) => ({
         label: p.label,
         url: `/our-expertise/${p.slug}`,
       }))
@@ -157,15 +156,12 @@ export default async function Footer() {
   const legalLinks = items<LinkItem>(data.legalLinks, DEFAULTS.legal);
 
   // Every collection from Sanity (the built-in ones until some are published)
-  const collectionList = await getCollectionsList().catch(() => null);
   const collectionLinks: Item[] = (
-    collectionList?.length ? collectionList : FALLBACK_COLLECTIONS
-  )
-    .filter((c: { slug?: string; title?: string }) => c?.slug && c?.title)
-    .map((c: { slug: string; title: string }) => ({
-      label: c.title,
-      url: `/explore-collections/${c.slug}`,
-    }));
+    content?.collections?.length ? content.collections : FALLBACK_COLLECTIONS
+  ).map((c: { slug: string; title: string }) => ({
+    label: c.title,
+    url: `/explore-collections/${c.slug}`,
+  }));
 
   return (
     <footer className="relative mt-auto bg-[#301200] text-[#f2e9dd]">

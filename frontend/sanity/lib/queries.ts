@@ -204,6 +204,28 @@ export const guidePostQuery = groq`
   *[_type == "post" && slug.current == $slug][0]{
     ${POST_CARD},
     ${seoFragment},
+    contentHeading,
+    contentIntro[],
+    quoteText,
+    quoteAuthor,
+    contentClosing[],
+    "showcase": [
+      {"image": showcaseImageOne.asset->url, "alt": showcaseImageOne.alt, "caption": showcaseImageOne.caption, "hotspot": showcaseImageOne.hotspot{x, y}},
+      {"image": showcaseImageTwo.asset->url, "alt": showcaseImageTwo.alt, "caption": showcaseImageTwo.caption, "hotspot": showcaseImageTwo.hotspot{x, y}}
+    ],
+    showcaseImages[]{_key, caption, "image": image.asset->url, "alt": image.alt, "hotspot": image.hotspot{x, y}},
+    tipsMode,
+    tipsHeading,
+    tipsIntro,
+    tipsItems[]{_key, title, description, icon, "iconImage": iconImage.asset->url},
+    tipsContent[],
+    tipsClosing,
+    ctaHide,
+    ctaEyebrow,
+    ctaHeading,
+    ctaText,
+    ctaButtonLabel,
+    ctaLink,
     "body": body[]{
       ...,
       _type == "image" => {

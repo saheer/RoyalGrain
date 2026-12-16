@@ -1,12 +1,14 @@
 import BannerEdge, { BANNER_MIN_H } from "@/components/BannerEdge";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import { playfair } from "@/app/fonts";
 import { formatGuideDate, hotspotPosition } from "@/components/GuideCard";
 import PortableTextBody from "@/components/PortableTextBody";
+import GuideAfterContent from "@/components/GuideAfterContent";
 import { getGuidePost, getGuideSlugs } from "@/sanity/lib/getDesignGuide";
 import { buildMetadata } from "@/sanity/lib/seo";
 
@@ -44,17 +46,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function GuidePostPage({ params }: Props) {
+// NOT async: `params` is URL data, so it is passed down as a promise and only awaited inside
+// <Suspense> (required with cacheComponents + partial prefetching). The header is static
+// (plain links, no data), so it needs no boundary.
+export default function GuidePostPage({ params }: Props) {
+  return (
+    <>
+      <Header />
+      <main>
+        <Suspense fallback={<GuidePostSkeleton />}>
+          <GuidePostContent params={params} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+// Roughly the size of the real banner, so nothing jumps when the article streams in
+function GuidePostSkeleton() {
+  return (
+    <>
+      <div aria-hidden className={`${BANNER_MIN_H} bg-[#2F1200]`} />
+      <div aria-hidden className="min-h-[60vh] bg-[#FEF8F0]" />
+    </>
+  );
+}
+
+async function GuidePostContent({ params }: Props) {
   const { slug } = await params;
   const post = await getGuidePost(slug);
   if (!post) notFound();
 
   const date = formatGuideDate(post.publishedAt);
 
+  const heading = post.contentHeading?.trim();
+  const intro: unknown[] = post.contentIntro ?? [];
+  const quote = post.quoteText?.trim();
+  const closing: unknown[] = post.contentClosing ?? [];
+  const hasStructured = !!(heading || intro.length || quote || closing.length);
+
   return (
     <>
-      <Header />
-      <main>
         {/* Hero: main image under a wood-brown tint, breadcrumb, title, excerpt, date */}
         <section className={`relative isolate flex ${BANNER_MIN_H} items-center overflow-hidden bg-[#2F1200]`}>
           {post.image && (
@@ -116,9 +148,64 @@ export default async function GuidePostPage({ params }: Props) {
 
         {/* Article body */}
         <article className="bg-[#FEF8F0] pb-20 pt-14 lg:pb-28 lg:pt-16">
-          <div className="mx-auto max-w-[840px] px-6">
-            <PortableTextBody value={post.body} />
+          <div className="mx-auto max-w-[1040px] px-6">
+            {/* Structured content (heading, paragraphs, quote card, closing paragraphs): only the
+                parts that are filled in are shown; the free-form Body continues after it */}
+            {hasStructured && (
+              <div className="mb-2">
+                {heading && (
+                  <h2
+                    className={`${playfair.className} break-words text-[1.7rem] font-bold leading-tight tracking-[-0.005em] text-[#2F1200] lg:text-[2rem]`}
+                  >
+                    {heading}
+                  </h2>
+                )}
+                {intro.length > 0 && (
+                  <div className={`max-w-[680px] ${heading ? "mt-5" : ""}`}>
+                    <PortableTextBody value={intro} />
+                  </div>
+                )}
+                {quote && (
+                  <figure className="mt-10 flex items-stretch gap-5 rounded-2xl bg-[#301200] px-6 py-7 shadow-[0_18px_40px_-24px_rgba(47,18,0,0.6)] sm:gap-7 sm:px-9 sm:py-8">
+                    <span
+                      aria-hidden
+                      className={`${playfair.className} shrink-0 self-start text-[4.25rem] font-bold leading-[0.8] text-[#D68921] sm:text-[5rem]`}
+                    >
+                      &ldquo;
+                    </span>
+                    <span aria-hidden className="w-px shrink-0 bg-[#D68921]/70" />
+                    <div className="min-w-0">
+                      <blockquote className="break-words text-lg italic leading-[1.6] text-[#FBF1E4] sm:text-[1.35rem]">
+                        {quote}
+                      </blockquote>
+                      {post.quoteAuthor?.trim() && (
+                        <figcaption className="mt-3 text-sm font-medium text-[#EADBC8]">
+                          — {post.quoteAuthor.trim()}
+                        </figcaption>
+                      )}
+                    </div>
+                  </figure>
+                )}
+                {closing.length > 0 && (
+                  <div className={`max-w-[680px] ${quote || heading || intro.length ? "mt-10" : ""}`}>
+                    <PortableTextBody value={closing} />
+                  </div>
+                )}
+              </div>
+            )}
 
+            {post.body?.length > 0 && (
+              <div className={hasStructured ? "mt-10" : ""}>
+                <PortableTextBody value={post.body} />
+              </div>
+            )}
+
+          </div>
+
+          {/* Showcase photos, tips / content, closing paragraph and call-to-action banner */}
+          <GuideAfterContent post={post} />
+
+          <div className="mx-auto max-w-[1040px] px-6">
             <div className="mt-16 border-t border-[#EBD3AE] pt-8">
               <Link
                 href="/design-guide"
@@ -130,7 +217,6 @@ export default async function GuidePostPage({ params }: Props) {
             </div>
           </div>
         </article>
-      </main>
     </>
   );
 }
