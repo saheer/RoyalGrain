@@ -3,7 +3,7 @@ import {NextRequest, NextResponse} from 'next/server'
 
 const TAGS = [
   'home',
-  'travelGuide',
+  'designGuide',
   'contact',
   'footer',
   'about',

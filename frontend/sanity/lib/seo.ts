@@ -4,12 +4,10 @@ export const SITE_NAME = "Royal Grain Woodcraft & Interiors";
 const BRAND_SHORT = "Royal Grain";
 
 // Public address of the site, used for canonical URLs and social images.
-// NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).
+// Always the real domain (never a *.vercel.app or www address), so Google sees one canonical
+// host. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://royalgrainwoodcraft.in")
+  process.env.NEXT_PUBLIC_SITE_URL || "https://royalgrainwoodcraft.in"
 ).replace(/\/+$/, "");
 
 // Used when neither Sanity nor the page provides anything

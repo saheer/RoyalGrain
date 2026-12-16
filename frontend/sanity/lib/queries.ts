@@ -387,6 +387,7 @@ const COLLECTION_ORDER = `order(coalesce(order, 999) asc, title asc)`
 export const collectionsListQuery = groq`
   *[_type == "holiday" && defined(slug.current)] | ${COLLECTION_ORDER}{
     ${COLLECTION_CARD},
+    "updatedAt": _updatedAt,
     "menuImage": menuImage.asset->url,
     "menuImageAlt": menuImage.alt,
     "menuHotspot": menuImage.hotspot{x, y}
@@ -450,7 +451,7 @@ export const collectionSlugsQuery = groq`
 `
 // Slugs for generateStaticParams on /design-guide/[slug]
 export const guideSlugsQuery = groq`
-  *[${POST_FILTER}] | ${POST_NEWEST_FIRST}{"slug": slug.current}
+  *[${POST_FILTER}] | ${POST_NEWEST_FIRST}{"slug": slug.current, "updatedAt": _updatedAt}
 `
 // ---------------------------------------------------------------------------
 // Our Expertise page (singleton "Our Expertise Page" document)
@@ -517,6 +518,7 @@ export const expertisePageBySlugQuery = groq`
 export const expertisePagesListQuery = groq`
   *[_type == "expertisePage" && defined(slug.current)] | order(_createdAt asc){
     "slug": slug.current,
+    "updatedAt": _updatedAt,
     menuName,
     title,
     bannerCopy,

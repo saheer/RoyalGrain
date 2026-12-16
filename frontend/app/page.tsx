@@ -9,11 +9,11 @@ import ApproachSection from "@/components/ApproachSection";
 import CollectionsSection from "@/components/CollectionsSection";
 import WhySection from "@/components/WhySection";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import TravelGuideSection from "@/components/TravelGuideSection";
+import DesignGuideSection from "@/components/DesignGuideSection";
 import NewsletterSection from "@/components/NewsletterSection";
 import ContactSection from "@/components/ContactSection";
 import { getHome, getNewsletter } from "@/sanity/lib/getHome";
-import { getGuideHome } from "@/sanity/lib/getTravelGuide";
+import { getGuideHome } from "@/sanity/lib/getDesignGuide";
 import { getContact } from "@/sanity/lib/getContact";
 import { buildMetadata } from "@/sanity/lib/seo";
 import { getPageSeo } from "@/sanity/lib/getPageSeo";
@@ -91,7 +91,7 @@ export default async function HomePage() {
           <TestimonialsSection {...testimonials} />
         </FadeInWhenVisible>
         <FadeInWhenVisible>
-          <TravelGuideSection posts={guide} />
+          <DesignGuideSection posts={guide} />
         </FadeInWhenVisible>
         <FadeInWhenVisible>
           <NewsletterSection {...(newsletter ?? {})} />

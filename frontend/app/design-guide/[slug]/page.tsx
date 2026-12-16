@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import { playfair } from "@/app/fonts";
 import { formatGuideDate, hotspotPosition } from "@/components/GuideCard";
 import PortableTextBody from "@/components/PortableTextBody";
-import { getGuidePost, getGuideSlugs } from "@/sanity/lib/getTravelGuide";
+import { getGuidePost, getGuideSlugs } from "@/sanity/lib/getDesignGuide";
 import { buildMetadata } from "@/sanity/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };

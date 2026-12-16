@@ -68,7 +68,7 @@ export async function getGuidePost(slug: string) {
 }
 
 // All slugs, for generateStaticParams
-export async function getGuideSlugs(): Promise<{slug: string}[]> {
+export async function getGuideSlugs(): Promise<{slug: string; updatedAt?: string | null}[]> {
   'use cache'
   cacheLife('minutes')
   cacheTag('travelGuide')

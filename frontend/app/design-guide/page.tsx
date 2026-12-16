@@ -12,7 +12,7 @@ import {
   getGuideFeatured,
   getGuideGrid,
   getGuideHero,
-} from "@/sanity/lib/getTravelGuide";
+} from "@/sanity/lib/getDesignGuide";
 import { buildMetadata } from "@/sanity/lib/seo";
 import { getPageSeo } from "@/sanity/lib/getPageSeo";
 
@@ -44,7 +44,7 @@ function parsePage(value?: string | string[]) {
   return Number.isFinite(n) && n >= 1 ? n : 1;
 }
 
-export default function TravelGuidePage({
+export default function DesignGuidePage({
   searchParams,
 }: {
   searchParams: SearchParams;

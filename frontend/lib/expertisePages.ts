@@ -301,9 +301,12 @@ export type ExpertiseListItem = {
   image?: string | null;
   imageAlt?: string | null;
   hotspot?: { x: number; y: number } | null;
+  /** last edit in Sanity (sitemap lastModified); empty for a built-in page without a document */
+  updatedAt?: string | null;
 };
 
 type ExpertiseListDoc = {
+  updatedAt?: string | null;
   image?: string | null;
   imageAlt?: string | null;
   hotspot?: { x: number; y: number } | null;
@@ -334,6 +337,7 @@ export function buildExpertiseIndex(
       image: d?.image ?? null,
       imageAlt: d?.imageAlt ?? null,
       hotspot: d?.hotspot ?? null,
+      updatedAt: d?.updatedAt ?? null,
     };
   });
 
@@ -350,6 +354,7 @@ export function buildExpertiseIndex(
       image: d.image ?? null,
       imageAlt: d.imageAlt ?? null,
       hotspot: d.hotspot ?? null,
+      updatedAt: d.updatedAt ?? null,
     });
   }
   return list;

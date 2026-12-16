@@ -4,7 +4,12 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/sanity/lib/seo";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/sanity/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,6 +32,65 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Indexing is explicitly allowed; pages can still opt out in Sanity (SEO > noindex)
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+};
+
+// Tells Google who the site belongs to, under both "Royal Grain" and "Royal Grain Woodcraft"
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      alternateName: ["Royal Grain", "Royal Grain Woodcraft", "royalgrainwoodcraft"],
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": ["LocalBusiness", "FurnitureStore"],
+      "@id": `${SITE_URL}/#organization`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      alternateName: ["Royal Grain", "Royal Grain Woodcraft"],
+      description: DEFAULT_DESCRIPTION,
+      logo: `${SITE_URL}/RoyalGrain_logo_1.webp`,
+      image: `${SITE_URL}/RoyalGrain_logo_1.webp`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Puthentheru",
+        addressLocality: "Malappuram",
+        addressRegion: "Kerala",
+        addressCountry: "IN",
+      },
+      areaServed: "Kerala, India",
+      sameAs: [
+        "https://www.facebook.com/royalgrainwoodcraft",
+        "https://www.instagram.com/royalgrainwoodcraft",
+        "https://www.youtube.com/@royalgrainwoodcraft",
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,6 +102,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* images come straight from Sanity's CDN: open that connection early */}
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c"),
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col">
         {children}
