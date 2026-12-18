@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 export const SITE_NAME = "Royal Grain Woodcraft & Interiors";
 const BRAND_SHORT = "Royal Grain";
 
-// Public address of the site, used for canonical URLs and social images.
-// Always the real domain (never a *.vercel.app or www address), so Google sees one canonical
-// host. NEXT_PUBLIC_SITE_URL overrides it (e.g. for a staging domain).
+// Public address of the site, used for canonical URLs, sitemap, robots, JSON-LD and social images.
+// ONE host only: the www address, because that is where /sitemap.xml is served from. It must be
+// the same host Vercel uses as the primary domain (the other host should 308-redirect to it) and
+// the same host as the Search Console property. Never a *.vercel.app address.
+// NEXT_PUBLIC_SITE_URL overrides it (staging only). If it is set in Vercel, it must ALSO be the
+// www address, or remove it there.
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://royalgrainwoodcraft.in"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.royalgrainwoodcraft.in"
 ).replace(/\/+$/, "");
 
 // Used when neither Sanity nor the page provides anything
@@ -133,14 +136,26 @@ export function buildMetadata({
   path: string;
 }): Metadata {
   // Manual values from Sanity win and are used exactly as typed
-  const manualTitle = seo?.metaTitle?.trim();
+  // On the home page the brand must always be in the title and description, even when the
+  // Sanity SEO fields are filled in without it.
+  const isHome = path === "/";
+  const hasBrand = (t?: string) => /royal grain woodcraft/i.test(t ?? "");
+  const rawTitle = seo?.metaTitle?.trim();
+  const manualTitle = isHome && rawTitle && !hasBrand(rawTitle) ? "" : rawTitle;
   const title =
     manualTitle ||
     (fallback.title?.trim() ? withBrand(fallback.title) : DEFAULT_TITLE);
-  const description =
-    seo?.metaDescription?.trim() ||
+  const rawDescription = seo?.metaDescription?.trim();
+  const manualDescription =
+    isHome && rawDescription && !hasBrand(rawDescription) ? "" : rawDescription;
+  const resolvedDescription =
+    manualDescription ||
     truncateAtWord(plainText(fallback.description)) ||
     DEFAULT_DESCRIPTION;
+  const description =
+    isHome && !hasBrand(resolvedDescription)
+      ? DEFAULT_DESCRIPTION
+      : resolvedDescription;
   const keywords = seo?.keywords?.length
     ? seo.keywords
     : Array.from(
