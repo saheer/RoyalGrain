@@ -61,7 +61,7 @@ const STRUCTURED_DATA = {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       name: SITE_NAME,
       alternateName: ["Royal Grain", "Royal Grain Woodcraft", "royalgrainwoodcraft"],
       inLanguage: "en-IN",
@@ -70,7 +70,7 @@ const STRUCTURED_DATA = {
     {
       "@type": ["LocalBusiness", "FurnitureStore"],
       "@id": `${SITE_URL}/#organization`,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       name: SITE_NAME,
       alternateName: ["Royal Grain", "Royal Grain Woodcraft"],
       description: DEFAULT_DESCRIPTION,

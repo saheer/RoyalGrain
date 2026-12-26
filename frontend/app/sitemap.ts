@@ -72,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = [
     ...STATIC_PAGES.map((p) => ({
-      url: `${SITE_URL}${p.path === "/" ? "" : p.path}`,
+      url: p.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${p.path}`,
       priority: p.priority,
     })),
     ...sectionEntries("/explore-collections", collectionList, 0.7),
