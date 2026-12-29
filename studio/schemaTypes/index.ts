@@ -11,6 +11,8 @@ import expertisePage from "./expertisePage";
 import post from "./post";
 import postCategory from "./postCategory";
 import seoFields from "./seoFields";
+import privacyPolicy from "./privacyPolicy";
+import termsAndConditions from "./termsAndConditions";
 
 export const schemaTypes = [
   seoFields,
@@ -26,4 +28,6 @@ export const schemaTypes = [
   expertisePage,
   post,
   postCategory,
+  privacyPolicy,
+  termsAndConditions,
 ];

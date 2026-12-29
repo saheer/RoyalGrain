@@ -6,11 +6,6 @@ import { getGuideSlugs } from "@/sanity/lib/getDesignGuide";
 import { FALLBACK_COLLECTIONS } from "@/lib/collections";
 import { EXPERTISE_PAGES } from "@/lib/expertisePages";
 
-// The legal pages are placeholders marked "noindex" (see their page.tsx), and a noindex page
-// must not be listed in a sitemap. Set this to true when the real texts are published and
-// `noIndex` is removed from those pages.
-const LIST_LEGAL_PAGES = false;
-
 const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/about-us", priority: 0.8 },
@@ -19,6 +14,8 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/instagram-feed", priority: 0.6 },
   { path: "/design-guide", priority: 0.7 },
   { path: "/contact-us", priority: 0.8 },
+  { path: "/privacy-policy/", priority: 0.2 },
+  { path: "/terms-and-conditions/", priority: 0.2 },
 ];
 
 type Entry = { slug?: string | null; updatedAt?: string | null };
@@ -79,13 +76,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...sectionEntries("/our-expertise", expertiseList, 0.7),
     ...sectionEntries("/design-guide", guide ?? [], 0.5),
   ];
-
-  if (LIST_LEGAL_PAGES) {
-    entries.push(
-      { url: `${SITE_URL}/privacy-policy`, priority: 0.2 },
-      { url: `${SITE_URL}/terms-and-conditions`, priority: 0.2 },
-    );
-  }
 
   // one entry per URL
   return Array.from(new Map(entries.map((e) => [e.url, e])).values());

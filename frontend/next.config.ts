@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Serve both "/page" and "/page/" instead of redirecting one to the other. The Privacy Policy
+  // uses "/privacy-policy/" (canonical, sitemap, footer); the canonical tag names the one to index.
+  skipTrailingSlashRedirect: true,
   // next/image + pictures uploaded in Sanity.
   // The custom loader sends the browser straight to Sanity's image CDN, so the
   // Next.js server never has to download the originals (see sanity/imageLoader.ts).

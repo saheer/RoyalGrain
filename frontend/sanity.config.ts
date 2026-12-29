@@ -14,6 +14,8 @@ const singletons = [
   'instagramFeed',
   'ourExpertisePage',
   'travelGuidePage',
+  'privacyPolicy',
+  'termsAndConditions',
 ]
 
 export default defineConfig({
@@ -59,6 +61,14 @@ export default defineConfig({
               .title('Contact Us')
               .id('contact')
               .child(S.document().schemaType('contact').documentId('contact')),
+            S.listItem()
+              .title('Privacy Policy')
+              .id('privacyPolicy')
+              .child(S.document().schemaType('privacyPolicy').documentId('privacyPolicy')),
+            S.listItem()
+              .title('Terms & Conditions')
+              .id('termsAndConditions')
+              .child(S.document().schemaType('termsAndConditions').documentId('termsAndConditions')),
             S.divider(),
             S.listItem()
               .title('Footer (all pages)')

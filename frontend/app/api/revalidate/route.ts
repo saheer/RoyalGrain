@@ -11,6 +11,8 @@ const TAGS = [
   'ourExpertise',
   'collections',
   'seo',
+  'privacyPolicy',
+  'termsAndConditions',
 ]
 
 // Sanity webhook target: POST /api/revalidate?secret=YOUR_SECRET

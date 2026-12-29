@@ -50,8 +50,8 @@ const DEFAULTS = {
   ] as Item[],
   copyright: "© 2026 Royal Grain Woodcraft & Interiors. All rights reserved.",
   legal: [
-    { label: "Privacy Policy", url: "/privacy-policy" },
-    { label: "Terms & Conditions", url: "/terms-and-conditions" },
+    { label: "Privacy Policy", url: "/privacy-policy/" },
+    { label: "Terms & Conditions", url: "/terms-and-conditions/" },
   ] as Item[],
 };
 
@@ -153,7 +153,13 @@ export default async function Footer() {
       }))
     : DEFAULTS.expertise;
   const expertiseLinks = items<LinkItem>(data.holidayLinks, defaultExpertise);
-  const legalLinks = items<LinkItem>(data.legalLinks, DEFAULTS.legal);
+  // The legal page addresses end with "/", also when the Footer document was saved without it
+  const legalLinks = items<LinkItem>(data.legalLinks, DEFAULTS.legal).map((l) => {
+    const url = l.url.trim();
+    return url === "/privacy-policy" || url === "/terms-and-conditions"
+      ? { ...l, url: `${url}/` }
+      : l;
+  });
 
   // Every collection from Sanity (the built-in ones until some are published)
   const collectionLinks: Item[] = (
