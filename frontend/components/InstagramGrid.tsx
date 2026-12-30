@@ -195,7 +195,7 @@ export default function InstagramGrid({
         )}
 
         {/* Link back to the Instagram profile */}
-        {profileUrl && (
+        {/* {profileUrl && (
           <div className="mt-12 flex flex-col items-center gap-3 lg:mt-16">
             <a
               href={profileUrl}
@@ -208,7 +208,7 @@ export default function InstagramGrid({
             </a>
             {handle && <p className="text-sm text-[#432115]">{handle}</p>}
           </div>
-        )}
+        )} */}
       </div>
     </section>
   );

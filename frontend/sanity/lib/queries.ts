@@ -349,6 +349,19 @@ export const instagramFeedQuery = groq`
       postUrl,
       isVideo,
       caption
+    },
+
+    "stayConnected": {
+      "headingPrefix": stayConnectedHeadingPrefix,
+      "headingHighlight": stayConnectedHeadingHighlight,
+      "subtitle": stayConnectedSubtitle,
+      "instagramButtonLabel": instagramButtonLabel,
+      "instagramUrl": instagramUrl,
+      "facebookButtonLabel": facebookButtonLabel,
+      "facebookUrl": facebookUrl,
+      "youtubeButtonLabel": youtubeButtonLabel,
+      "youtubeUrl": youtubeUrl,
+      "footerCaption": stayConnectedFooterCaption
     }
   }
 `

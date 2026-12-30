@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import FadeInWhenVisible from "@/components/FadeInWhenVisible";
 import InstagramHero from "@/components/InstagramHero";
 import InstagramGrid from "@/components/InstagramGrid";
+import StayConnectedSection from "@/components/StayConnectedSection";
 import { getInstagramFeed } from "@/sanity/lib/getInstagramFeed";
 import { getInstagramLivePosts } from "@/lib/instagram";
 import { buildMetadata } from "@/sanity/lib/seo";
@@ -89,6 +90,7 @@ export default async function InstagramFeedPage() {
             followLabel={page.followLabel}
           />
         </FadeInWhenVisible>
+        <StayConnectedSection data={page.stayConnected} />
       </main>
     </>
   );
