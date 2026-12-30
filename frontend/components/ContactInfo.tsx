@@ -84,7 +84,7 @@ function Row({
 // "+91 98765 43210" / "98765 43210" -> "919876543210" (country code, digits only).
 // Returns null while the value is still a placeholder ("+91 XXXXX XXXXX") or too short,
 // so no broken tel: / WhatsApp link is ever created.
-function dialDigits(value: string): string | null {
+export function dialDigits(value: string): string | null {
   let digits = value.replace(/\D/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2); // 00 91 ... international prefix
   else if (digits.startsWith("0")) digits = digits.slice(1); // trunk 0, e.g. 0484 ...

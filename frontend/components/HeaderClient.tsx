@@ -3,16 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import CollectionsMenuPanel, { cleanMenuItems, type MenuItem } from "@/components/CollectionsMenuPanel";
+import CollectionsMenuPanel, {
+  cleanMenuItems,
+  type MenuItem,
+} from "@/components/CollectionsMenuPanel";
 import { FALLBACK_COLLECTIONS } from "@/lib/collections";
 import { EXPERTISE_PAGES } from "@/lib/expertisePages";
 
 const NAV = [
   { label: "About Us", href: "/about-us" },
   { label: "Explore Collections", href: "/explore-collections" },
+  { label: "Our Expertise", href: "/our-expertise" },
   { label: "Instagram Feed", href: "/instagram-feed" },
   { label: "Design Guide", href: "/design-guide" },
-  { label: "Our Expertise", href: "/our-expertise" },
   { label: "Contact Us", href: "/contact-us" },
 ];
 
@@ -34,8 +37,16 @@ type MenuKey = "collections" | "expertise";
 
 // Nav items that open the full-width dropdown slider
 const MENUS: Record<string, { key: MenuKey; title: string; href: string }> = {
-  "Explore Collections": { key: "collections", title: "Explore Collections", href: "/explore-collections" },
-  "Our Expertise": { key: "expertise", title: "Our Expertise", href: "/our-expertise" },
+  "Explore Collections": {
+    key: "collections",
+    title: "Explore Collections",
+    href: "/explore-collections",
+  },
+  "Our Expertise": {
+    key: "expertise",
+    title: "Our Expertise",
+    href: "/our-expertise",
+  },
 };
 const MENU_KEYS: MenuKey[] = ["collections", "expertise"];
 const MENU_API: Record<MenuKey, string> = {
@@ -113,51 +124,60 @@ function NavGroup({
       {items.map((item, i) => {
         const m = MENUS[item.label] ? menus[MENUS[item.label].key] : null;
         return (
-        <span key={item.label} className="contents">
-          {top && i > 0 && (
-            <span aria-hidden className="h-4 w-px shrink-0 bg-brand-gold/50" />
-          )}
-          {m ? (
-            <span
-              className="relative flex items-center gap-1"
-              onMouseEnter={m.onEnter}
-              onMouseLeave={m.onLeave}
-            >
-              {/* invisible hover bridge from the trigger down to the dropdown panel, so a slow
+          <span key={item.label} className="contents">
+            {top && i > 0 && (
+              <span
+                aria-hidden
+                className="h-4 w-px shrink-0 bg-brand-gold/50"
+              />
+            )}
+            {m ? (
+              <span
+                className="relative flex items-center gap-1"
+                onMouseEnter={m.onEnter}
+                onMouseLeave={m.onLeave}
+              >
+                {/* invisible hover bridge from the trigger down to the dropdown panel, so a slow
                   pointer never leaves the hover area on its way to the cards */}
-              {m.open && (
-                <span
-                  aria-hidden
-                  className="absolute -inset-x-6 top-full hidden h-16 lg:block"
-                />
-              )}
-              <Link href={item.href} className={linkCls} onFocus={m.onEnter}>
+                {m.open && (
+                  <span
+                    aria-hidden
+                    className="absolute -inset-x-6 top-full hidden h-16 lg:block"
+                  />
+                )}
+                <Link href={item.href} className={linkCls} onFocus={m.onEnter}>
+                  {item.label}
+                </Link>
+                <button
+                  type="button"
+                  onClick={m.onToggle}
+                  aria-expanded={m.open}
+                  aria-controls={m.panelId}
+                  aria-label={`Show ${item.label} menu`}
+                  className="rounded p-1 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                >
+                  <Chevron open={m.open} />
+                </button>
+              </span>
+            ) : (
+              <Link href={item.href} className={linkCls}>
                 {item.label}
               </Link>
-              <button
-                type="button"
-                onClick={m.onToggle}
-                aria-expanded={m.open}
-                aria-controls={m.panelId}
-                aria-label={`Show ${item.label} menu`}
-                className="rounded p-1 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-              >
-                <Chevron open={m.open} />
-              </button>
-            </span>
-          ) : (
-            <Link href={item.href} className={linkCls}>
-              {item.label}
-            </Link>
-          )}
-        </span>
+            )}
+          </span>
         );
       })}
     </nav>
   );
 }
 
+// Mobile / tablet only: round gold-ringed buttons beside the menu toggle (44px tap area)
+const CONTACT_EMAIL_HREF = "mailto:royalgrainwood@gmail.com";
+const roundCls =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E3A035] text-[#F5C47A] transition-colors hover:bg-[#E3A035]/15 active:bg-[#E3A035]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3A035]";
+
 type BarProps = {
+  phoneHref: string | null;
   variant: Variant;
   open: boolean; // mobile menu
   onToggle: () => void;
@@ -169,6 +189,7 @@ type BarProps = {
 
 // One bar (logo + nav + mobile menu), rendered once per layer
 function HeaderBar({
+  phoneHref,
   variant,
   open,
   onToggle,
@@ -230,22 +251,27 @@ function HeaderBar({
 
   return (
     <>
-      {/* < lg: logo left + hamburger right (unchanged).
+      {/* < lg: logo left; email, call and menu buttons right.
           >= lg: 3-column grid, [left links] [centred logo] [right links]. */}
       <div
         className={[
-          "mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-3 py-3",
+          "mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-3 py-3 min-[360px]:px-4",
           "lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-0 lg:px-8 lg:py-0",
           sticky ? "lg:h-[82px]" : "lg:h-[82px]",
         ].join(" ")}
       >
-        <NavGroup items={LEFT_NAV} variant={variant} side="left" menus={menus} />
+        <NavGroup
+          items={LEFT_NAV}
+          variant={variant}
+          side="left"
+          menus={menus}
+        />
 
         {/* Logo cell: its width reserves the space in the middle of the bar. */}
         <div
           className={[
-            "shrink-0 lg:relative lg:h-[80px]",
-            sticky ? "lg:w-[80px]" : "lg:w-[80px]",
+            "shrink-0 lg:relative lg:h-[70px]",
+            sticky ? "lg:w-[70px]" : "lg:w-[70px]",
           ].join(" ")}
         >
           <Link
@@ -264,41 +290,76 @@ function HeaderBar({
               height={300}
               loading="eager"
               className={[
-                "h-auto w-[80px]",
+                "h-auto w-[70px]",
                 sticky
-                  ? "lg:w-[80px] lg:drop-shadow-[0_8px_10px_rgba(0,0,0,0.35)]"
-                  : "lg:w-[80px]",
+                  ? "lg:w-[70px] lg:drop-shadow-[0_8px_10px_rgba(0,0,0,0.35)]"
+                  : "lg:w-[70px]",
               ].join(" ")}
             />
           </Link>
         </div>
 
-        <NavGroup items={RIGHT_NAV} variant={variant} side="right" menus={menus} />
+        <NavGroup
+          items={RIGHT_NAV}
+          variant={variant}
+          side="right"
+          menus={menus}
+        />
 
-        <button
-          type="button"
-          className="-m-2 p-2 lg:hidden"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={menuId}
-          aria-label="Toggle menu"
-        >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden
+        <div className="flex items-center gap-2 min-[360px]:gap-3 lg:hidden">
+          <a
+            href={CONTACT_EMAIL_HREF}
+            aria-label="Email Royal Grain"
+            className={roundCls}
           >
-            {open ? (
-              <path d="M6 6l12 12M18 6 6 18" />
-            ) : (
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            )}
-          </svg>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 fill-current"
+              aria-hidden
+            >
+              <path d="M3 5h18a1 1 0 0 1 .6.2L12 12.4 2.400 5.2A1 1 0 0 1 3 5Zm-1 2.500 6.200 4.700L2 17.800V7.500Zm20 0v10.300l-6.200-5.600L22 7.500ZM9.400 13.100l2.600 2 2.600-2 6.500 5.900H2.900l6.500-5.900Z" />
+            </svg>
+          </a>
+          {phoneHref && (
+            <a
+              href={phoneHref}
+              aria-label="Call Royal Grain"
+              className={roundCls}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5 fill-current"
+                aria-hidden
+              >
+                <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.3 0 .7-.2 1l-2.3 2.2Z" />
+              </svg>
+            </a>
+          )}
+          <button
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#FDF3E4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3A035]"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={open ? "Close menu" : "Open menu"}
+          >
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              aria-hidden
+            >
+              {open ? (
+                <path d="M6 6l12 12M18 6 6 18" />
+              ) : (
+                <path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Desktop dropdowns: full width, directly under the bar. z-0 keeps them below the logo
@@ -404,15 +465,23 @@ function HeaderBar({
   );
 }
 
-export default function HeaderClient() {
+export default function HeaderClient({
+  phoneHref,
+}: {
+  phoneHref: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
   const stuckRef = useRef(false);
 
   // Lists for the dropdowns: the built-in items at first, replaced by the Sanity lists the
   // first time a menu is used (one request per menu, shared by both header layers).
-  const [menuItems, setMenuItems] = useState<Record<MenuKey, MenuItem[]>>(FALLBACK_MENUS);
-  const loadedRef = useRef<Record<MenuKey, boolean>>({ collections: false, expertise: false });
+  const [menuItems, setMenuItems] =
+    useState<Record<MenuKey, MenuItem[]>>(FALLBACK_MENUS);
+  const loadedRef = useRef<Record<MenuKey, boolean>>({
+    collections: false,
+    expertise: false,
+  });
   const loadMenu = useCallback((key: MenuKey) => {
     if (loadedRef.current[key]) return;
     loadedRef.current[key] = true;
@@ -420,7 +489,8 @@ export default function HeaderClient() {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((list: MenuItem[]) => {
         const clean = cleanMenuItems(Array.isArray(list) ? list : []);
-        if (clean.length > 0) setMenuItems((prev) => ({ ...prev, [key]: clean }));
+        if (clean.length > 0)
+          setMenuItems((prev) => ({ ...prev, [key]: clean }));
       })
       .catch(() => {
         loadedRef.current[key] = false; // try again on the next hover
@@ -457,7 +527,13 @@ export default function HeaderClient() {
   const toggle = () => setOpen((v) => !v);
   const close = () => setOpen(false);
 
-  const shared = { onToggle: toggle, onNavigate: close, menuItems, onIntent: loadMenu };
+  const shared = {
+    phoneHref,
+    onToggle: toggle,
+    onNavigate: close,
+    menuItems,
+    onIntent: loadMenu,
+  };
 
   return (
     <>
@@ -465,9 +541,14 @@ export default function HeaderClient() {
       <header
         data-header
         inert={stuck}
-        className="absolute inset-x-0 top-0 z-40 bg-transparent text-[#f2e9dd]"
+        className="absolute inset-x-0 top-0 z-40 bg-[#2F1200]/90 text-[#f2e9dd] lg:bg-transparent"
       >
-        <HeaderBar variant="top" open={open && !stuck} active={!stuck} {...shared} />
+        <HeaderBar
+          variant="top"
+          open={open && !stuck}
+          active={!stuck}
+          {...shared}
+        />
       </header>
 
       {/* Layer 2: sticky white bar + blue logo (hidden = slid up, transparent, no shadow) */}
@@ -483,7 +564,12 @@ export default function HeaderClient() {
             : "invisible -translate-y-full border-transparent opacity-0 shadow-none",
         ].join(" ")}
       >
-        <HeaderBar variant="sticky" open={open && stuck} active={stuck} {...shared} />
+        <HeaderBar
+          variant="sticky"
+          open={open && stuck}
+          active={stuck}
+          {...shared}
+        />
       </header>
     </>
   );
